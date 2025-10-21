@@ -21,6 +21,7 @@ const RecommendJobsInputSchema = z.object({
 export type RecommendJobsInput = z.infer<typeof RecommendJobsInputSchema>;
 
 const JobSchema = z.object({
+  id: z.string().describe('A unique identifier for the job.'),
   title: z.string().describe('Job title'),
   company: z.string().describe('Company name'),
   description: z.string().describe('Job description'),
@@ -40,7 +41,7 @@ const prompt = ai.definePrompt({
   name: 'recommendJobsPrompt',
   input: {schema: RecommendJobsInputSchema},
   output: {schema: RecommendJobsOutputSchema},
-  prompt: `You are an expert job recommendation engine. Given the following resume data, recommend 4-5 jobs that are a good fit for the candidate.\n\nResume Data:\nSkills: {{{skills}}}\nExperience: {{{experience}}}\nJob Title: {{{title}}}\n\nConsider the following:\n*   Prioritize jobs that match the candidate's skills and experience.\n*   If the candidate has a disability (isDisabled: {{{isDisabled}}}), prioritize jobs that are disability friendly (isDisabledFriendly: true).  \n\nReturn the job recommendations in a JSON array.  Each job should include job title, company name, description, skills, location, and whether it is disability friendly.\n`,
+  prompt: `You are an expert job recommendation engine. Given the following resume data, recommend 4-5 jobs that are a good fit for the candidate.\n\nResume Data:\nSkills: {{{skills}}}\nExperience: {{{experience}}}\nJob Title: {{{title}}}\n\nConsider the following:\n*   Prioritize jobs that match the candidate's skills and experience.\n*   If the candidate has a disability (isDisabled: {{{isDisabled}}}), prioritize jobs that are disability friendly (isDisabledFriendly: true).  \n\nReturn the job recommendations in a JSON array.  Each job should include a unique id, job title, company name, description, skills, location, and whether it is disability friendly.\n`,
 });
 
 const recommendJobsFlow = ai.defineFlow(
