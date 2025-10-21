@@ -9,7 +9,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Form, FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
-import { Loader2, UploadCloud, CheckCircle, XCircle, ArrowRight } from 'lucide-react';
+import { Loader2, UploadCloud, CheckCircle, XCircle, ArrowRight, FileText } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { parseResume, type ParseResumeOutput } from '@/ai/flows/parse-resume';
 import { CircularProgress } from '@/components/dashboard/circular-progress';
