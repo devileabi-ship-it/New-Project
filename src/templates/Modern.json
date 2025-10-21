@@ -1,0 +1,40 @@
+{
+  "id": "modern",
+  "name": "Modern",
+  "thumbnailId": "template-modern",
+  "data": {
+    "personal": {
+      "name": "Alex Doe",
+      "title": "Full-Stack Developer",
+      "email": "alex.doe@email.com",
+      "phone": "123-456-7890",
+      "location": "San Francisco, CA",
+      "linkedin": "linkedin.com/in/alexdoe"
+    },
+    "summary": "Results-driven Full-Stack Developer with 5+ years of experience in designing, developing, and managing complex web applications. Proficient in JavaScript frameworks, cloud technologies, and agile methodologies. Passionate about creating intuitive user experiences and scalable solutions.",
+    "experience": [
+      {
+        "title": "Senior Software Engineer",
+        "company": "Innovatech Solutions",
+        "location": "San Francisco, CA",
+        "dates": "June 2021 - Present",
+        "description": "Lead the development of a new microservices-based architecture, improving system scalability by 40%. Mentored junior developers and conducted code reviews to maintain high-quality standards. Integrated a CI/CD pipeline, reducing deployment time by 50%."
+      },
+      {
+        "title": "Software Developer",
+        "company": "Digital Creations",
+        "location": "Palo Alto, CA",
+        "dates": "July 2018 - May 2021",
+        "description": "Developed and maintained client-side features for a high-traffic e-commerce platform using React and Redux. Collaborated with UX/UI designers to implement responsive and accessible designs. Wrote unit and integration tests, achieving 90% code coverage."
+      }
+    ],
+    "education": [
+      {
+        "degree": "Bachelor of Science in Computer Science",
+        "school": "Stanford University",
+        "dates": "September 2014 - June 2018"
+      }
+    ],
+    "skills": ["JavaScript (ES6+)", "TypeScript", "React", "Node.js", "Express", "GraphQL", "PostgreSQL", "Docker", "AWS", "CI/CD"]
+  }
+}

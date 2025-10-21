@@ -1,0 +1,40 @@
+{
+  "id": "corporate",
+  "name": "Corporate",
+  "thumbnailId": "template-corporate",
+  "data": {
+    "personal": {
+      "name": "Michael Johnson",
+      "title": "Project Manager",
+      "email": "michael.j@email.com",
+      "phone": "555-123-4567",
+      "location": "Chicago, IL",
+      "linkedin": "linkedin.com/in/michaeljohnson"
+    },
+    "summary": "A PMP-certified Project Manager with over 8 years of experience leading cross-functional teams to deliver complex projects on time and within budget. Expertise in agile and waterfall methodologies, risk management, and stakeholder communication. Proven ability to drive project success and achieve business objectives.",
+    "experience": [
+      {
+        "title": "Senior Project Manager",
+        "company": "Global Corp",
+        "location": "Chicago, IL",
+        "dates": "Jan 2019 - Present",
+        "description": "Managed a portfolio of IT projects with budgets up to $5M. Improved project delivery success rate by 15% through the implementation of new agile processes. Coordinated with international teams and managed vendor relationships."
+      },
+      {
+        "title": "Project Manager",
+        "company": "Business Solutions Ltd.",
+        "location": "Chicago, IL",
+        "dates": "Mar 2015 - Dec 2018",
+        "description": "Successfully delivered 15+ software development projects. Developed detailed project plans, schedules, and budgets. Facilitated daily stand-ups, sprint planning, and retrospective meetings."
+      }
+    ],
+    "education": [
+      {
+        "degree": "Master of Business Administration (MBA)",
+        "school": "University of Chicago Booth School of Business",
+        "dates": "2013 - 2015"
+      }
+    ],
+    "skills": ["Project Management (PMP)", "Agile & Waterfall Methodologies", "Scrum", "Risk Management", "Budgeting & Forecasting", "Stakeholder Communication", "Jira", "MS Project"]
+  }
+}

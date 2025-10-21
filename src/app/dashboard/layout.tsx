@@ -1,0 +1,78 @@
+'use client';
+
+import { useAuthStore } from '@/stores/auth-store';
+import { DashboardSidebar } from '@/components/dashboard/sidebar';
+import { UserNav } from '@/components/user-nav';
+import { motion } from 'framer-motion';
+import { Skeleton } from '@/components/ui/skeleton';
+
+export default function DashboardLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const { user, loading } = useAuthStore();
+
+  if (loading) {
+    return (
+        <div className="flex min-h-screen w-full flex-col">
+            <header className="sticky top-0 z-40 flex h-16 items-center justify-between border-b bg-card px-4 md:px-6">
+                <Skeleton className="h-8 w-36" />
+                <Skeleton className="h-8 w-8 rounded-full" />
+            </header>
+            <div className="flex flex-1">
+                <aside className="hidden md:block w-64 border-r bg-card p-4">
+                    <div className="flex flex-col gap-4">
+                        <Skeleton className="h-8 w-full" />
+                        <Skeleton className="h-8 w-full" />
+                        <Skeleton className="h-8 w-full" />
+                        <Skeleton className="h-8 w-full" />
+                    </div>
+                </aside>
+                <main className="flex-1 p-6">
+                    <Skeleton className="h-96 w-full" />
+                </main>
+            </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    // AuthProvider should handle redirect, this is a fallback
+    return null;
+  }
+  
+  // A simple way to determine which layout to show based on URL
+  const path = typeof window !== 'undefined' ? window.location.pathname : '';
+  let role = user.role;
+  if (path.startsWith('/dashboard/hr')) role = 'hr';
+  if (path.startsWith('/dashboard/admin')) role = 'admin';
+
+
+  return (
+    <div className="flex min-h-screen w-full flex-col">
+      <div className="md:pl-64">
+        <header className="sticky top-0 z-40 flex h-16 items-center justify-between border-b bg-card px-4 md:px-6">
+          <div className="md:hidden">
+            <DashboardSidebar role={role} />
+          </div>
+          <div className="flex-1 text-right">
+            <UserNav />
+          </div>
+        </header>
+        <main className="flex-1 p-4 md:p-6 lg:p-8">
+            <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5 }}
+            >
+                {children}
+            </motion.div>
+        </main>
+      </div>
+      <div className="hidden md:block">
+        <DashboardSidebar role={role} />
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,40 @@
+{
+  "id": "minimalist",
+  "name": "Minimalist",
+  "thumbnailId": "template-minimalist",
+  "data": {
+    "personal": {
+      "name": "Jane Smith",
+      "title": "UX/UI Designer",
+      "email": "jane.smith@email.com",
+      "phone": "987-654-3210",
+      "location": "New York, NY",
+      "linkedin": "linkedin.com/in/janesmith"
+    },
+    "summary": "Creative and detail-oriented UX/UI Designer with a strong background in user-centered design principles. Skilled in creating wireframes, prototypes, and high-fidelity mockups for web and mobile applications. Committed to delivering intuitive and engaging user experiences.",
+    "experience": [
+      {
+        "title": "Lead UX/UI Designer",
+        "company": "Creative Agency",
+        "location": "New York, NY",
+        "dates": "2020 - Present",
+        "description": "Led the redesign of a major e-commerce website, resulting in a 25% increase in user engagement. Conducted user research and usability testing to inform design decisions. Managed a team of two junior designers."
+      },
+      {
+        "title": "UX Designer",
+        "company": "Startup Hub",
+        "location": "Brooklyn, NY",
+        "dates": "2018 - 2020",
+        "description": "Designed user flows and wireframes for various mobile applications. Collaborated with product managers and developers to ensure design feasibility. Created and maintained a design system to ensure consistency across products."
+      }
+    ],
+    "education": [
+      {
+        "degree": "Master of Fine Arts in Design",
+        "school": "Parsons School of Design",
+        "dates": "2016 - 2018"
+      }
+    ],
+    "skills": ["Figma", "Sketch", "Adobe XD", "User Research", "Wireframing", "Prototyping", "Design Systems", "HTML/CSS"]
+  }
+}
