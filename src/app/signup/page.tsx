@@ -24,9 +24,14 @@ import { Input } from '@/components/ui/input';
 import { Logo } from '@/components/logo';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Loader2 } from 'lucide-react';
-import { signUpWithEmail } from '@/lib/actions/auth.actions';
+import { useAuth, useUser } from '@/firebase';
+import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
+import { doc, setDoc } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import type { UserProfile } from '@/types';
+
 
 const signupSchema = z
   .object({
@@ -46,6 +51,8 @@ export default function SignupPage() {
   const { toast } = useToast();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
+  const auth = useAuth();
+  const { user, isUserLoading } = useUser();
 
   const form = useForm<SignupFormValues>({
     resolver: zodResolver(signupSchema),
@@ -57,23 +64,44 @@ export default function SignupPage() {
     },
   });
 
+  useEffect(() => {
+    if (!isUserLoading && user) {
+      router.push('/dashboard');
+    }
+  }, [user, isUserLoading, router]);
+
   async function onSubmit(data: SignupFormValues) {
     setIsLoading(true);
-    const result = await signUpWithEmail(data);
-    setIsLoading(false);
+    try {
+      const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
+      const firebaseUser = userCredential.user;
 
-    if (result.error) {
+      if (firebaseUser) {
+        await updateProfile(firebaseUser, { displayName: data.name });
+
+        const userProfile: Omit<UserProfile, 'uid'> = {
+          email: firebaseUser.email,
+          name: data.name,
+          role: 'candidate',
+          isDisabled: false,
+        };
+
+        await setDoc(doc(db, 'users', firebaseUser.uid), userProfile);
+        
+        toast({
+          title: 'Account Created',
+          description: "Welcome! We're redirecting you to your new dashboard.",
+        });
+        // The useEffect will handle redirection
+      }
+    } catch (error: any) {
       toast({
         variant: 'destructive',
         title: 'Sign Up Failed',
-        description: result.error,
+        description: error.message,
       });
-    } else {
-       toast({
-        title: 'Account Created',
-        description: "Welcome! We're redirecting you to your new dashboard.",
-      });
-      router.push('/dashboard');
+    } finally {
+      setIsLoading(false);
     }
   }
 
@@ -144,8 +172,8 @@ export default function SignupPage() {
                   </FormItem>
                 )}
               />
-              <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading && (
+              <Button type="submit" className="w-full" disabled={isLoading || isUserLoading}>
+                {(isLoading || isUserLoading) && (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 )}
                 Create Account

@@ -11,17 +11,17 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { useAuthStore } from '@/stores/auth-store';
 import { Skeleton } from './ui/skeleton';
 import { LogOut, Settings } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { auth } from '@/lib/firebase';
 import placeholderImages from '@/lib/placeholder-images.json';
+import { useAuth, useUser } from '@/firebase';
 
 const avatarImage = placeholderImages.placeholderImages.find(p => p.id === "avatar-1");
 
 export function UserNav() {
-  const { user, loading } = useAuthStore();
+  const { user, isUserLoading } = useUser();
+  const auth = useAuth();
   const router = useRouter();
 
   const handleLogout = async () => {
@@ -29,7 +29,7 @@ export function UserNav() {
     router.push('/login');
   };
 
-  if (loading) {
+  if (isUserLoading) {
     return <Skeleton className="h-8 w-8 rounded-full" />;
   }
 
@@ -51,15 +51,15 @@ export function UserNav() {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-8 w-8 rounded-full">
           <Avatar className="h-8 w-8">
-            <AvatarImage src={user.photoURL || avatarImage?.imageUrl} alt={user.name || 'User'} data-ai-hint={avatarImage?.imageHint} />
-            <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
+            <AvatarImage src={user.photoURL || avatarImage?.imageUrl} alt={user.displayName || 'User'} data-ai-hint={avatarImage?.imageHint} />
+            <AvatarFallback>{getInitials(user.displayName)}</AvatarFallback>
           </Avatar>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56" align="end" forceMount>
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">{user.name}</p>
+            <p className="text-sm font-medium leading-none">{user.displayName}</p>
             <p className="text-xs leading-none text-muted-foreground">
               {user.email}
             </p>

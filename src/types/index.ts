@@ -6,7 +6,7 @@ export interface UserProfile {
   name: string | null;
   photoURL?: string | null;
   role: UserRole;
-  isDisabled?: boolean;
+  isDisabled: boolean;
 }
 
 export type ApplicationStatus = 'pending' | 'reviewed' | 'approved' | 'rejected';
@@ -17,8 +17,9 @@ export interface Application {
     candidateName: string;
     jobId: string;
     jobTitle: string;
+    company?: string;
     status: ApplicationStatus;
-    resumeLink: string;
+    resumeLink?: string;
     appliedAt: string; // ISO date string
 }
 

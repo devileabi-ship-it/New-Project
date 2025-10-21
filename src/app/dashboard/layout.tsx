@@ -1,17 +1,47 @@
 'use client';
 
-import { useAuthStore } from '@/stores/auth-store';
+import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { DashboardSidebar } from '@/components/dashboard/sidebar';
 import { UserNav } from '@/components/user-nav';
 import { motion } from 'framer-motion';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useRouter, usePathname } from 'next/navigation';
+import { useEffect } from 'react';
+import { doc } from 'firebase/firestore';
+import type { UserProfile } from '@/types';
+import { useProfileStore } from '@/stores/profile-store';
+
 
 export default function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const { user, loading } = useAuthStore();
+  const { user, isUserLoading } = useUser();
+  const router = useRouter();
+  const pathname = usePathname();
+  const firestore = useFirestore();
+  const { setProfile } = useProfileStore();
+
+  const userDocRef = useMemoFirebase(
+    () => (user ? doc(firestore, 'users', user.uid) : null),
+    [user, firestore]
+  );
+  const { data: userProfile, isLoading: isProfileLoading } = useDoc<UserProfile>(userDocRef);
+  
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      router.push('/login');
+    }
+  }, [user, isUserLoading, router]);
+
+  useEffect(() => {
+    if (userProfile) {
+      setProfile(userProfile);
+    }
+  }, [userProfile, setProfile]);
+
+  const loading = isUserLoading || isProfileLoading;
 
   if (loading) {
     return (
@@ -37,16 +67,14 @@ export default function DashboardLayout({
     );
   }
 
-  if (!user) {
+  if (!user || !userProfile) {
     // AuthProvider should handle redirect, this is a fallback
     return null;
   }
   
-  // A simple way to determine which layout to show based on URL
-  const path = typeof window !== 'undefined' ? window.location.pathname : '';
-  let role = user.role;
-  if (path.startsWith('/dashboard/hr')) role = 'hr';
-  if (path.startsWith('/dashboard/admin')) role = 'admin';
+  let role = userProfile.role;
+  if (pathname.startsWith('/dashboard/hr')) role = 'hr';
+  if (pathname.startsWith('/dashboard/admin')) role = 'admin';
 
 
   return (

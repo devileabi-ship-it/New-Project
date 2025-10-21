@@ -5,15 +5,17 @@ import { PageHeader } from '@/components/page-header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { useAuthStore } from '@/stores/auth-store';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Separator } from '@/components/ui/separator';
+import { useProfileStore } from '@/stores/profile-store';
+import { useUser } from '@/firebase';
 
 export default function SettingsPage() {
   const { setTheme, theme } = useTheme();
-  const { user } = useAuthStore();
+  const { user } = useUser();
+  const { profile } = useProfileStore();
 
   return (
     <div>
@@ -32,15 +34,15 @@ export default function SettingsPage() {
           <CardContent className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="name">Name</Label>
-              <Input id="name" defaultValue={user?.name || ''} />
+              <Input id="name" defaultValue={user?.displayName || ''} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
               <Input id="email" type="email" defaultValue={user?.email || ''} readOnly />
             </div>
-            {user?.role === 'candidate' && (
+            {profile?.role === 'candidate' && (
                <div className="flex items-center space-x-2 pt-2">
-                <Checkbox id="is-disabled" defaultChecked={user.isDisabled} />
+                <Checkbox id="is-disabled" defaultChecked={profile.isDisabled} />
                 <Label htmlFor="is-disabled">
                   I have a disability and require accommodations.
                 </Label>

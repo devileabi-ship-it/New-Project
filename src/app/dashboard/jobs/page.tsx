@@ -8,18 +8,18 @@ import { Badge } from '@/components/ui/badge';
 import { recommendJobs, type RecommendJobsOutput } from '@/ai/flows/recommend-jobs';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Briefcase, ShieldAlert, ArrowRight } from 'lucide-react';
-import { useAuthStore } from '@/stores/auth-store';
 import Image from 'next/image';
 import placeholderImages from '@/lib/placeholder-images.json';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useResumeStore } from '@/stores/resume-store';
 import Link from 'next/link';
+import { useProfileStore } from '@/stores/profile-store';
 
 export default function RecommendedJobsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [jobs, setJobs] = useState<RecommendJobsOutput>([]);
   const { toast } = useToast();
-  const { user } = useAuthStore();
+  const { profile } = useProfileStore();
   const { analysisResult } = useResumeStore();
 
   const atsScore = analysisResult?.atsScore ?? 0;
@@ -39,7 +39,7 @@ export default function RecommendedJobsPage() {
           skills: analysisResult?.skills.join(', ') || 'React, TypeScript, Next.js, Node.js',
           experience: analysisResult?.summary || '5 years as a Senior Software Engineer',
           title: 'Senior Software Engineer', // This would come from parsed data
-          isDisabled: user?.isDisabled || false,
+          isDisabled: profile?.isDisabled || false,
         };
         const result = await recommendJobs(mockResumeData);
         setJobs(result);
@@ -51,7 +51,7 @@ export default function RecommendedJobsPage() {
       }
     };
     fetchJobs();
-  }, [toast, user, canViewJobs, analysisResult]);
+  }, [toast, profile, canViewJobs, analysisResult]);
 
   const getLogo = (company: string) => {
     const companyKey = `logo-${company.toLowerCase().split(' ')[0]}`;

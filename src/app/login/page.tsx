@@ -24,9 +24,13 @@ import { Input } from '@/components/ui/input';
 import { Logo } from '@/components/logo';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Loader2 } from 'lucide-react';
-import { signInWithEmail } from '@/lib/actions/auth.actions';
+import { useAuth, useUser } from '@/firebase';
+import { signInWithEmailAndPassword } from 'firebase/auth';
+import { doc, getDoc } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import type { UserProfile } from '@/types';
 
 const loginSchema = z.object({
   email: z.string().email({ message: 'Please enter a valid email address.' }),
@@ -39,6 +43,8 @@ export default function LoginPage() {
   const { toast } = useToast();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
+  const auth = useAuth();
+  const { user, isUserLoading } = useUser();
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -48,33 +54,46 @@ export default function LoginPage() {
     },
   });
 
+  useEffect(() => {
+    if (!isUserLoading && user) {
+      const fetchUserProfile = async () => {
+        const userDocRef = doc(db, 'users', user.uid);
+        const userDoc = await getDoc(userDocRef);
+        if (userDoc.exists()) {
+          const userProfile = userDoc.data() as UserProfile;
+          switch (userProfile.role) {
+            case 'admin':
+              router.push('/dashboard/admin');
+              break;
+            case 'hr':
+              router.push('/dashboard/hr');
+              break;
+            default:
+              router.push('/dashboard');
+          }
+        }
+      };
+      fetchUserProfile();
+    }
+  }, [user, isUserLoading, router]);
+
   async function onSubmit(data: LoginFormValues) {
     setIsLoading(true);
-    const result = await signInWithEmail(data);
-    setIsLoading(false);
-
-    if (result.error) {
-      toast({
-        variant: 'destructive',
-        title: 'Login Failed',
-        description: result.error,
-      });
-    } else if (result.role) {
+    try {
+      await signInWithEmailAndPassword(auth, data.email, data.password);
       toast({
         title: 'Login Successful',
         description: "Welcome back! Redirecting you to your dashboard...",
       });
-      // Redirect based on role
-      switch (result.role) {
-        case 'admin':
-          router.push('/dashboard/admin');
-          break;
-        case 'hr':
-          router.push('/dashboard/hr');
-          break;
-        default:
-          router.push('/dashboard');
-      }
+      // The useEffect will handle the redirection
+    } catch (error: any) {
+      toast({
+        variant: 'destructive',
+        title: 'Login Failed',
+        description: error.message,
+      });
+    } finally {
+      setIsLoading(false);
     }
   }
 
@@ -119,8 +138,8 @@ export default function LoginPage() {
                   </FormItem>
                 )}
               />
-              <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading && (
+              <Button type="submit" className="w-full" disabled={isLoading || isUserLoading}>
+                {(isLoading || isUserLoading) && (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 )}
                 Log In

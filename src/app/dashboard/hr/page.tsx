@@ -3,7 +3,7 @@
 import { PageHeader } from '@/components/page-header';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend } from 'recharts';
-import { useAuthStore } from '@/stores/auth-store';
+import { useProfileStore } from '@/stores/profile-store';
 
 const data = [
   { name: 'Software Engineer', applications: 120 },
@@ -14,9 +14,9 @@ const data = [
 ];
 
 export default function HRDashboardPage() {
-  const { user } = useAuthStore();
+  const { profile } = useProfileStore();
   
-  if (user?.role !== 'hr') {
+  if (profile?.role !== 'hr') {
     return (
         <div className="flex items-center justify-center h-full">
             <p className="text-muted-foreground">You do not have permission to view this page.</p>

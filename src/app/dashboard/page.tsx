@@ -6,16 +6,16 @@ import Link from 'next/link';
 import { ArrowRight, FileText, Briefcase, BarChart, PencilRuler } from 'lucide-react';
 import { useResumeStore } from '@/stores/resume-store';
 import { CircularProgress } from '@/components/dashboard/circular-progress';
-import { useAuthStore } from '@/stores/auth-store';
+import { useUser } from '@/firebase';
 
 export default function CandidateDashboardPage() {
   const { analysisResult } = useResumeStore();
-  const { user } = useAuthStore();
+  const { user } = useUser();
 
   return (
     <div>
       <PageHeader
-        title={`Welcome, ${user?.name?.split(' ')[0] || 'Candidate'}!`}
+        title={`Welcome, ${user?.displayName?.split(' ')[0] || 'Candidate'}!`}
         description="Here's a quick overview of your job search journey."
       />
       

@@ -2,12 +2,15 @@
 
 import { PageHeader } from '@/components/page-header';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { useAuthStore } from '@/stores/auth-store';
+import { useUser } from '@/firebase';
+import { useProfileStore } from '@/stores/profile-store';
+
 
 export default function AdminDashboardPage() {
-    const { user } = useAuthStore();
+    const { user } = useUser();
+    const { profile } = useProfileStore();
   
-    if (user?.role !== 'admin') {
+    if (profile?.role !== 'admin') {
       return (
           <div className="flex items-center justify-center h-full">
               <p className="text-muted-foreground">You do not have permission to view this page.</p>
