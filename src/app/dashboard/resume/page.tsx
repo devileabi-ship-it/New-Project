@@ -16,6 +16,7 @@ import { CircularProgress } from '@/components/dashboard/circular-progress';
 import { useResumeStore } from '@/stores/resume-store';
 import Link from 'next/link';
 import { parsePdf } from '@/app/actions/parse-pdf';
+import { Badge } from '@/components/ui/badge';
 
 const formSchema = z.object({
   resume: z.custom<File>((v) => v instanceof File, {
@@ -154,6 +155,19 @@ export default function ResumeAnalysisPage() {
                             </Button>
                         )}
                     </CardFooter>
+                </Card>
+
+                 <Card>
+                    <CardHeader>
+                        <CardTitle className="font-headline">Extracted Skills</CardTitle>
+                    </CardHeader>
+                     <CardContent>
+                        <div className="flex flex-wrap gap-2">
+                            {analysisResult.skills.map((skill, index) => (
+                                <Badge key={index} variant="secondary">{skill}</Badge>
+                            ))}
+                        </div>
+                     </CardContent>
                 </Card>
 
                 <Card>
