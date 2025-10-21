@@ -14,6 +14,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useResumeStore } from '@/stores/resume-store';
 import Link from 'next/link';
 import { useProfileStore } from '@/stores/profile-store';
+import { useApplicationStore } from '@/stores/application-store';
+import { nanoid } from 'nanoid';
 
 export default function RecommendedJobsPage() {
   const [isLoading, setIsLoading] = useState(true);
@@ -21,6 +23,7 @@ export default function RecommendedJobsPage() {
   const { toast } = useToast();
   const { profile } = useProfileStore();
   const { analysisResult } = useResumeStore();
+  const { addApplication } = useApplicationStore();
 
   const atsScore = analysisResult?.atsScore ?? 0;
   const canViewJobs = atsScore >= 80;
@@ -52,6 +55,21 @@ export default function RecommendedJobsPage() {
     };
     fetchJobs();
   }, [toast, profile, canViewJobs, analysisResult]);
+
+  const handleApply = (job: RecommendJobsOutput[0]) => {
+    if (!profile) return;
+    addApplication({
+      id: nanoid(),
+      candidateId: profile.uid,
+      candidateName: profile.name || 'Test Candidate',
+      jobId: nanoid(), // In a real app, this would be the job's actual ID
+      jobTitle: job.title,
+      company: job.company,
+      status: 'pending',
+      appliedAt: new Date().toISOString(),
+    });
+    toast({ title: 'Application Sent!', description: `You have applied for the ${job.title} position.` });
+  };
 
   const getLogo = (company: string) => {
     const companyKey = `logo-${company.toLowerCase().split(' ')[0]}`;
@@ -130,7 +148,7 @@ export default function RecommendedJobsPage() {
                     ))}
                     {job.isDisabledFriendly && <Badge variant="default" className="bg-green-600 hover:bg-green-700 text-white">Disability-Friendly</Badge>}
                   </div>
-                   <Button className="w-full" onClick={() => toast({title: "Application Sent!", description: `You have applied for the ${job.title} position.`})}>Apply Now</Button>
+                   <Button className="w-full" onClick={() => handleApply(job)}>Apply Now</Button>
                 </CardContent>
               </Card>
             )
