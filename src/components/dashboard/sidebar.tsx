@@ -59,10 +59,10 @@ export function DashboardSidebar({ role }: { role: UserRole }) {
             className="w-full justify-start"
             asChild
           >
-            <a>
+            <div>
               <item.icon className="mr-2 h-4 w-4" />
               {item.label}
-            </a>
+            </div>
           </Button>
         </Link>
       ))}
