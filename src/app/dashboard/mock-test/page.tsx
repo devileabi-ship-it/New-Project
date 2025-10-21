@@ -19,6 +19,8 @@ import { MockTestClient } from '@/components/dashboard/mock-test-client';
 
 export default function MockTestPage() {
   const [jobType, setJobType] = useState('');
+  const [roundType, setRoundType] = useState('');
+  const [numQuestions, setNumQuestions] = useState('10');
   const [isLoading, setIsLoading] = useState(false);
   const [testData, setTestData] = useState<MockTestOutput | null>(null);
   const { analysisResult } = useResumeStore();
@@ -27,6 +29,10 @@ export default function MockTestPage() {
   const handleStartTest = async () => {
     if (!jobType) {
       toast({ variant: 'destructive', title: 'Please select a job type.' });
+      return;
+    }
+     if (!roundType) {
+      toast({ variant: 'destructive', title: 'Please select an interview round.' });
       return;
     }
     if (!analysisResult) {
@@ -39,7 +45,8 @@ export default function MockTestPage() {
       const result = await generateMockTest({
         resumeText: analysisResult.summary + '\n' + analysisResult.skills.join(', '),
         jobType: jobType,
-        numQuestions: 10,
+        roundType: roundType,
+        numQuestions: parseInt(numQuestions, 10),
       });
       setTestData(result);
     } catch (error) {
@@ -68,22 +75,50 @@ export default function MockTestPage() {
         <CardHeader>
           <CardTitle className="font-headline">Start a New Mock Interview</CardTitle>
           <CardDescription>
-            Select a job type to generate relevant interview questions.
+            Select your preferences to generate relevant interview questions.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+             <div className="space-y-2">
+              <Label htmlFor="round-type">Interview Round</Label>
+              <Select onValueChange={setRoundType} value={roundType}>
+                <SelectTrigger id="round-type">
+                  <SelectValue placeholder="Select a round..." />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="HR">HR Round</SelectItem>
+                  <SelectItem value="Technical">Technical Round</SelectItem>
+                  <SelectItem value="Aptitude">Aptitude Test</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="job-type">Job Type</Label>
+              <Select onValueChange={setJobType} value={jobType}>
+                <SelectTrigger id="job-type">
+                  <SelectValue placeholder="Select a job type..." />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Software Engineer">Software Engineer</SelectItem>
+                  <SelectItem value="Product Manager">Product Manager</SelectItem>
+                  <SelectItem value="UX/UI Designer">UX/UI Designer</SelectItem>
+                  <SelectItem value="Data Scientist">Data Scientist</SelectItem>
+                  <SelectItem value="Marketing Manager">Marketing Manager</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
           <div className="space-y-2">
-            <Label htmlFor="job-type">Job Type</Label>
-            <Select onValueChange={setJobType} value={jobType}>
-              <SelectTrigger id="job-type">
-                <SelectValue placeholder="Select a job type..." />
+            <Label htmlFor="num-questions">Number of Questions</Label>
+            <Select onValueChange={setNumQuestions} value={numQuestions}>
+              <SelectTrigger id="num-questions">
+                <SelectValue placeholder="Select number of questions..." />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="Software Engineer">Software Engineer</SelectItem>
-                <SelectItem value="Product Manager">Product Manager</SelectItem>
-                <SelectItem value="UX/UI Designer">UX/UI Designer</SelectItem>
-                <SelectItem value="Data Scientist">Data Scientist</SelectItem>
-                <SelectItem value="Marketing Manager">Marketing Manager</SelectItem>
+                <SelectItem value="5">5 Questions</SelectItem>
+                <SelectItem value="10">10 Questions</SelectItem>
+                <SelectItem value="15">15 Questions</SelectItem>
               </SelectContent>
             </Select>
           </div>

@@ -19,6 +19,7 @@ const MockTestInputSchema = z.object({
     .string()
     .describe('The text content of the resume.'),
   jobType: z.string().describe('The type of job the candidate is applying for.'),
+  roundType: z.string().describe('The type of interview round (e.g., HR, Technical, Aptitude).'),
   numQuestions: z.number().default(10).describe('The number of questions to generate.'),
 });
 export type MockTestInput = z.infer<typeof MockTestInputSchema>;
@@ -43,11 +44,12 @@ const mockTestPrompt = ai.definePrompt({
   name: 'mockTestPrompt',
   input: {schema: MockTestInputSchema},
   output: {schema: MockTestOutputSchema},
-  prompt: `You are an expert interviewer. Generate {{numQuestions}} mock interview questions tailored to the candidate's resume and the job type they are applying for.\n
+  prompt: `You are an expert interviewer. Generate {{numQuestions}} mock interview questions for a {{roundType}} round, tailored to the candidate's resume and the {{jobType}} role they are applying for.\n
 Candidate's Resume:\n{{resumeText}}\n
 Job Type:\n{{jobType}}\n
+Interview Round:\n{{roundType}}\n
 Format the output as a JSON object with a 'questions' array. Each object in the questions array should have the following keys:\n- question: The mock interview question.\n- options: An array of possible answer options for the question.\n- correctAnswerIndex: The index of the correct answer in the options array.\n
-Make sure the questions are relevant to the candidate's skills and experience as described in their resume, and are appropriate for the specified job type.\n
+Make sure the questions are relevant to the candidate's skills and experience as described in their resume, and are appropriate for the specified job type and interview round.\n
 Ensure that only a valid JSON is returned. If you don't know the answer, then just say "I don't know".`,
 });
 
@@ -62,4 +64,3 @@ const generateMockTestFlow = ai.defineFlow(
     return output!;
   }
 );
-
