@@ -15,11 +15,16 @@ import { parseResume, type ParseResumeOutput } from '@/ai/flows/parse-resume';
 import { CircularProgress } from '@/components/dashboard/circular-progress';
 import { useResumeStore } from '@/stores/resume-store';
 import Link from 'next/link';
+import { parsePdf } from '@/app/actions/parse-pdf';
 
 const formSchema = z.object({
   resume: z.custom<File>((v) => v instanceof File, {
     message: 'Please upload a file.',
-  }).refine((file) => file.size < 5 * 1024 * 1024, 'File size must be less than 5MB.'),
+  }).refine((file) => file.size < 5 * 1024 * 1024, 'File size must be less than 5MB.')
+   .refine(
+      (file) => ["application/pdf", "text/plain"].includes(file.type),
+      ".pdf and .txt files are supported."
+    ),
 });
 
 
@@ -39,27 +44,27 @@ export default function ResumeAnalysisPage() {
     setAnalysisResult(null);
 
     try {
-        const fileReader = new FileReader();
-        fileReader.readAsText(data.resume);
-        fileReader.onload = async (e) => {
-            try {
-                // In a real app, you would use a library like pdf-parse on the server
-                // to handle PDF binary data. Here we simulate reading text.
-                const mockResumeText = e.target?.result as string || `John Doe, a software engineer with 5 years of experience...`;
-                
-                const result = await parseResume({ resumeText: mockResumeText });
-                setAnalysisResult(result);
-                toast({ title: 'Analysis Complete', description: 'Your resume has been successfully analyzed.' });
-            } catch (error) {
-                 console.error(error);
-                toast({ variant: 'destructive', title: 'Analysis Failed', description: 'An error occurred while parsing your resume.' });
-            } finally {
-                setIsLoading(false);
-            }
-        };
-    } catch (error) {
+      const formData = new FormData();
+      formData.append('file', data.resume);
+      
+      const { text, error: parseError } = await parsePdf(formData);
+
+      if (parseError || !text) {
+        throw new Error(parseError || 'Failed to extract text from the file.');
+      }
+      
+      const result = await parseResume({ resumeText: text });
+      setAnalysisResult(result);
+      toast({ title: 'Analysis Complete', description: 'Your resume has been successfully analyzed.' });
+
+    } catch (error: any) {
         console.error(error);
-        toast({ variant: 'destructive', title: 'Analysis Failed', description: 'An error occurred while analyzing your resume.' });
+        toast({ 
+            variant: 'destructive', 
+            title: 'Analysis Failed', 
+            description: error.message || 'An error occurred while analyzing your resume.' 
+        });
+    } finally {
         setIsLoading(false);
     }
   };
@@ -75,7 +80,7 @@ export default function ResumeAnalysisPage() {
             <Card>
             <CardHeader>
                 <CardTitle className="font-headline">Upload Your Resume</CardTitle>
-                <CardDescription>Supports PDF format, up to 5MB.</CardDescription>
+                <CardDescription>Supports PDF and TXT formats, up to 5MB.</CardDescription>
             </CardHeader>
             <CardContent>
                 <Form {...form}>
@@ -88,7 +93,7 @@ export default function ResumeAnalysisPage() {
                         <FormControl>
                             <Input 
                                 type="file" 
-                                accept=".pdf,.doc,.docx,.txt"
+                                accept=".pdf,.txt"
                                 onChange={(e) => field.onChange(e.target.files ? e.target.files[0] : null)}
                                 className="file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary file:text-primary-foreground hover:file:bg-primary/90"
                             />
