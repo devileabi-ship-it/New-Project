@@ -9,8 +9,7 @@
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
-import {generate} from 'genkit/generate';
+import {z, generate} from 'genkit';
 
 const ParseResumeInputSchema = z.object({
   resumeText: z.string().describe('The text content of the resume to be parsed.'),
@@ -46,10 +45,14 @@ export async function parseResume(input: ParseResumeInput): Promise<ParseResumeO
   return parseResumeFlow(input);
 }
 
-const parseResumePrompt = `You are an expert resume analyst.
+const parseResumePrompt = ai.definePrompt({
+  name: 'parseResumePrompt',
+  input: {schema: ParseResumeInputSchema},
+  output: {schema: ParseResumeOutputSchema},
+  prompt: `You are an expert resume analyst.
 Analyze the following resume and provide an ATS score, authenticity score, summary, skills, strengths, weaknesses, and improvement tips.
 Resume:
-{{resumeText}}
+{{{resumeText}}}
 ATS Score (0-100): Evaluate the resume's formatting, keywords, and overall structure for Applicant Tracking Systems (ATS) compatibility.
 Authenticity Score (0-100): Assess the resume's originality and the likelihood that it was written by the candidate.
 Summary: Provide a brief overview of the candidate's qualifications and experience.
@@ -58,8 +61,8 @@ Strengths: Identify the strongest aspects of the resume.
 Weaknesses: Point out areas where the resume could be improved.
 Tips: Suggest specific actions the candidate can take to enhance their resume.
 
-Ensure that all the fields in the ParseResumeOutputSchema are populated in the output. Return the response in JSON format.
-`;
+Ensure that all the fields in the ParseResumeOutputSchema are populated in the output. Return the response in JSON format.`,
+});
 
 const parseResumeFlow = ai.defineFlow(
   {
@@ -68,15 +71,7 @@ const parseResumeFlow = ai.defineFlow(
     outputSchema: ParseResumeOutputSchema,
   },
   async input => {
-    const llmResponse = await generate({
-      model: 'googleai/gemini-pro',
-      prompt: parseResumePrompt,
-      input: input,
-      output: {
-        schema: ParseResumeOutputSchema,
-      },
-    });
-
-    return llmResponse.output()!;
+    const {output} = await parseResumePrompt(input);
+    return output!;
   }
 );
