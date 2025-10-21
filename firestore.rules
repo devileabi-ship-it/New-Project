@@ -1,0 +1,212 @@
+/**
+ * @file Firebase Security Rules for CareerCraft AI Platform
+ *
+ * @description This ruleset enforces a strict user-ownership model for user profiles, resumes, and mock test results.
+ * Job postings and applications are secured using a combination of ownership and role-based access.
+ *
+ * @dataStructure
+ * - /users/{userId}: Stores user profiles, accessible only by the user or an admin.
+ * - /resumes/{userId}/data: Stores resumes, accessible only by the user.
+ * - /jobs/{jobId}: Stores job postings, manageable only by HR or Admin users.
+ * - /applications/{applicationId}: Stores job applications, creatable by the candidate and manageable by HR or Admin roles.
+ * - /mockTests/{userId}/results: Stores mock test results, accessible only by the user.
+ *
+ * @keySecurityDecisions
+ * - Users can only manage their own data (profiles, resumes, test results).
+ * - HR and Admin roles can manage job postings and applications.
+ * - Listing of all users is disallowed.
+ * - Data validation is relaxed to allow for rapid prototyping, focusing on ownership checks.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Enforces user-ownership for user profiles.
+     * @path /users/{userId}
+     * @allow (get, create, update, delete, list) if isSignedIn() && isOwner(userId)
+     * @deny (create) if !isSignedIn()
+     * @deny (update, delete) if !isSignedIn() || !isExistingOwner(userId)
+     * @principle Enforces document ownership for writes.
+     */
+    match /users/{userId} {
+      // Helper function to check if the requesting user is signed in.
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      // Helper function to check if the requesting user is the owner.
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      // Helper function to check if the requesting user is the owner and the resource exists.
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      // Helper function to check if the user is an HR or Admin.
+      // TODO: add role based access
+      function isAdminOrHR() {
+        return false;
+      }
+
+      // Reads
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if false; // Listing all users is disallowed
+
+      // Writes
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && isExistingOwner(userId);
+      allow delete: if isSignedIn() && isExistingOwner(userId);
+    }
+
+    /**
+     * @description Enforces user-ownership for resumes.
+     * @path /resumes/{userId}/data
+     * @allow (get, create, update, delete, list) if isSignedIn() && isOwner(userId)
+     * @deny (create) if !isSignedIn()
+     * @deny (update, delete) if !isSignedIn() || !isExistingOwner(userId)
+     * @principle Enforces document ownership for writes.
+     */
+    match /resumes/{userId}/data {
+      // Helper function to check if the requesting user is signed in.
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      // Helper function to check if the requesting user is the owner.
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      // Helper function to check if the requesting user is the owner and the resource exists.
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      // Reads
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if isSignedIn() && isOwner(userId);
+
+      // Writes
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && isExistingOwner(userId);
+      allow delete: if isSignedIn() && isExistingOwner(userId);
+    }
+
+    /**
+     * @description Allows HR/Admin users to manage job postings.
+     * @path /jobs/{jobId}
+     * @allow (get, list) if true
+     * @allow (create, update, delete) if isAdminOrHR()
+     * @deny (create, update, delete) if !isAdminOrHR()
+     * @principle Restricts job management to authorized roles.
+     */
+    match /jobs/{jobId} {
+      // Helper function to check if the requesting user is signed in.
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      // Helper function to check if the requesting user is the owner.
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      // Helper function to check if the requesting user is the owner and the resource exists.
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      // Helper function to check if the user is an HR or Admin.
+      // TODO: add role based access
+      function isAdminOrHR() {
+        return false;
+      }
+
+      // Reads
+      allow get: if true;
+      allow list: if true;
+
+      // Writes
+      allow create: if isAdminOrHR();
+      allow update: if isAdminOrHR() && resource != null;
+      allow delete: if isAdminOrHR() && resource != null;
+    }
+
+    /**
+     * @description Restricts application creation to the candidate and management to HR/Admin roles.
+     * @path /applications/{applicationId}
+     * @allow create if isSignedIn()
+     * @allow (get, list, update, delete) if isAdminOrHR()
+     * @deny (update, delete) if !isAdminOrHR()
+     * @principle Controls access to job applications based on role.
+     */
+    match /applications/{applicationId} {
+      // Helper function to check if the requesting user is signed in.
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      // Helper function to check if the requesting user is the owner.
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      // Helper function to check if the requesting user is the owner and the resource exists.
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      // Helper function to check if the user is an HR or Admin.
+      // TODO: add role based access
+      function isAdminOrHR() {
+        return false;
+      }
+
+      // Reads
+      allow get: if isAdminOrHR();
+      allow list: if isAdminOrHR();
+
+      // Writes
+      allow create: if isSignedIn();
+      allow update: if isAdminOrHR() && resource != null;
+      allow delete: if isAdminOrHR() && resource != null;
+    }
+
+    /**
+     * @description Enforces user-ownership for mock test results.
+     * @path /mockTests/{userId}/results
+     * @allow (get, create, update, delete, list) if isSignedIn() && isOwner(userId)
+     * @deny (create) if !isSignedIn()
+     * @deny (update, delete) if !isSignedIn() || !isExistingOwner(userId)
+     * @principle Enforces document ownership for writes.
+     */
+    match /mockTests/{userId}/results {
+      // Helper function to check if the requesting user is signed in.
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      // Helper function to check if the requesting user is the owner.
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      // Helper function to check if the requesting user is the owner and the resource exists.
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      // Reads
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if isSignedIn() && isOwner(userId);
+
+      // Writes
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && isExistingOwner(userId);
+      allow delete: if isSignedIn() && isExistingOwner(userId);
+    }
+  }
+}

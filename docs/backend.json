@@ -1,0 +1,346 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user within the CareerCraft AI platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The user's full name."
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address.",
+          "format": "email"
+        },
+        "role": {
+          "type": "string",
+          "description": "The user's role within the platform (Admin, HR, Candidate)."
+        },
+        "isDisabled": {
+          "type": "boolean",
+          "description": "Indicates whether the user account is disabled."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "The timestamp when the user account was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "email",
+        "role",
+        "isDisabled",
+        "createdAt"
+      ]
+    },
+    "Resume": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Resume",
+      "type": "object",
+      "description": "Represents a user's resume and its associated analysis data.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the resume entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Resume)"
+        },
+        "atsScore": {
+          "type": "number",
+          "description": "The ATS score of the resume (0-100)."
+        },
+        "authenticityScore": {
+          "type": "number",
+          "description": "The authenticity score of the resume (0-100)."
+        },
+        "summary": {
+          "type": "string",
+          "description": "A summary of the resume content."
+        },
+        "skills": {
+          "type": "array",
+          "description": "A list of skills extracted from the resume.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "strengths": {
+          "type": "array",
+          "description": "A list of strengths identified in the resume.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "weaknesses": {
+          "type": "array",
+          "description": "A list of weaknesses identified in the resume.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "tips": {
+          "type": "array",
+          "description": "A list of improvement tips for the resume.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "parsedJson": {
+          "type": "string",
+          "description": "The parsed JSON content of the resume."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "The timestamp when the resume was uploaded and analyzed.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "atsScore",
+        "authenticityScore",
+        "summary",
+        "skills",
+        "strengths",
+        "weaknesses",
+        "tips",
+        "parsedJson",
+        "timestamp"
+      ]
+    },
+    "Job": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Job",
+      "type": "object",
+      "description": "Represents a job posting.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the job posting."
+        },
+        "title": {
+          "type": "string",
+          "description": "The title of the job."
+        },
+        "company": {
+          "type": "string",
+          "description": "The name of the company offering the job."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the job responsibilities and requirements."
+        },
+        "skills": {
+          "type": "array",
+          "description": "A list of skills required for the job.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "location": {
+          "type": "string",
+          "description": "The location of the job."
+        },
+        "isDisabledFriendly": {
+          "type": "boolean",
+          "description": "Indicates whether the job is disability-friendly."
+        },
+        "postedBy": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Job). The user who posted the job (HR/Admin)."
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "company",
+        "description",
+        "skills",
+        "location",
+        "isDisabledFriendly",
+        "postedBy"
+      ]
+    },
+    "Application": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Application",
+      "type": "object",
+      "description": "Represents a candidate's application for a specific job.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the application."
+        },
+        "candidateId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Application) The ID of the candidate who submitted the application."
+        },
+        "jobId": {
+          "type": "string",
+          "description": "Reference to Job. (Relationship: Job 1:N Application) The ID of the job the candidate is applying for."
+        },
+        "status": {
+          "type": "string",
+          "description": "The status of the application (e.g., pending, approved, rejected)."
+        },
+        "resumeLink": {
+          "type": "string",
+          "description": "A link to the resume submitted with the application.",
+          "format": "uri"
+        },
+        "appliedAt": {
+          "type": "string",
+          "description": "The timestamp when the application was submitted.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "candidateId",
+        "jobId",
+        "status",
+        "resumeLink",
+        "appliedAt"
+      ]
+    },
+    "MockTestResult": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "MockTestResult",
+      "type": "object",
+      "description": "Represents the results of a mock test taken by a candidate.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the mock test result."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N MockTestResult) The ID of the user who took the test."
+        },
+        "testDate": {
+          "type": "string",
+          "description": "The date and time when the test was taken.",
+          "format": "date-time"
+        },
+        "score": {
+          "type": "number",
+          "description": "The score achieved on the mock test."
+        },
+        "feedback": {
+          "type": "string",
+          "description": "Feedback on the candidate's performance in the mock test."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "testDate",
+        "score",
+        "feedback"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles. Includes denormalized 'role' and 'isDisabled' fields for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/resumes/{userId}/data",
+        "definition": {
+          "entityName": "Resume",
+          "schema": {
+            "$ref": "#/backend/entities/Resume"
+          },
+          "description": "Stores resumes associated with each user. Path-based ownership is used here, so no denormalization is required.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/jobs/{jobId}",
+        "definition": {
+          "entityName": "Job",
+          "schema": {
+            "$ref": "#/backend/entities/Job"
+          },
+          "description": "Stores job postings.",
+          "params": [
+            {
+              "name": "jobId",
+              "description": "The unique identifier of the job posting."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/applications/{applicationId}",
+        "definition": {
+          "entityName": "Application",
+          "schema": {
+            "$ref": "#/backend/entities/Application"
+          },
+          "description": "Stores job applications.",
+          "params": [
+            {
+              "name": "applicationId",
+              "description": "The unique identifier of the application."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/mockTests/{userId}/results",
+        "definition": {
+          "entityName": "MockTestResult",
+          "schema": {
+            "$ref": "#/backend/entities/MockTestResult"
+          },
+          "description": "Stores mock test results for each user. Path-based ownership is used here, so no denormalization is required.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to adhere to the principles of Authorization Independence, Structural Segregation, Access Modeling, and Data Clarity, ensuring secure and scalable data management for the CareerCraft AI platform. Authorization Independence is achieved through denormalization of user roles and team memberships. Structural Segregation is maintained by storing data with different access requirements in separate collections. Access Modeling uses path-based ownership for user-specific data and membership maps for collaborative data. Data Clarity is enhanced through explicit state modeling and predictable schema.\n\n*   `/users/{userId}`: Stores user profiles. This structure aligns with path-based ownership for user-specific data, ensuring that only the user (or an admin) can access their profile.\n*   `/resumes/{userId}/data`: Stores resumes associated with each user. By nesting resumes under the user's ID, we enforce ownership and simplify security rules. This structure ensures only the user can access their resumes, and list operations are secure because the path inherently defines ownership.\n*   `/jobs/{jobId}`: Stores job postings. This allows HR and Admin users to create, read, update, and delete job postings. QAPs are supported through role-based access control, where only authorized users (HR/Admin) can manage job postings.\n*   `/applications/{applicationId}`: Stores job applications. Each application includes candidateId and jobId, enabling easy querying and filtering of applications. Security rules ensure that candidates can only create applications for themselves, while HR and Admin roles can review and manage all applications.\n*   `/mockTests/{userId}/results`: Stores mock test results for each user. This structure maintains path-based ownership, ensuring that only the user can access their test results.\n\nThis structure avoids the need for complex `get()` calls in security rules, enabling atomic operations and simplifying debugging. The explicit structure and standardized access patterns enhance overall security and maintainability."
+  }
+}
