@@ -57,12 +57,9 @@ export function DashboardSidebar({ role }: { role: UserRole }) {
           <Button
             variant={pathname === item.href ? 'secondary' : 'ghost'}
             className="w-full justify-start"
-            asChild
           >
-            <div>
-              <item.icon className="mr-2 h-4 w-4" />
-              {item.label}
-            </div>
+            <item.icon className="mr-2 h-4 w-4" />
+            {item.label}
           </Button>
         </Link>
       ))}
@@ -89,11 +86,9 @@ export function DashboardSidebar({ role }: { role: UserRole }) {
             </ScrollArea>
              <div className="mt-auto p-4 border-t">
                 <Link href="/dashboard/settings" passHref>
-                  <Button variant="ghost" className="w-full justify-start" asChild>
-                    <a>
-                      <Settings className="mr-2 h-4 w-4" />
-                      Settings
-                    </a>
+                  <Button variant="ghost" className="w-full justify-start">
+                    <Settings className="mr-2 h-4 w-4" />
+                    Settings
                   </Button>
                 </Link>
              </div>
@@ -112,11 +107,9 @@ export function DashboardSidebar({ role }: { role: UserRole }) {
           </ScrollArea>
           <div className="mt-auto">
             <Link href="/dashboard/settings" passHref>
-                <Button variant="ghost" className="w-full justify-start" asChild>
-                  <a>
-                    <Settings className="mr-2 h-4 w-4" />
-                    Settings
-                  </a>
+                <Button variant="ghost" className="w-full justify-start">
+                  <Settings className="mr-2 h-4 w-4" />
+                  Settings
                 </Button>
             </Link>
           </div>
