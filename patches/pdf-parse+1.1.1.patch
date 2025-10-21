@@ -1,0 +1,25 @@
+diff --git a/node_modules/pdf-parse/index.js b/node_modules/pdf-parse/index.js
+index 03e945e..0a95261 100644
+--- a/node_modules/pdf-parse/index.js
++++ b/node_modules/pdf-parse/index.js
+@@ -10,7 +10,6 @@ const PDF_PARSE_OPTIONS_FROM_PDF2JSON_OPTIONS = {
+ 	'pagerender': 'max',
+ 	'max': 'max',
+ };
+-let TEST_MODE = (process.env.NODE_ENV === 'test');
+ 
+ //return promise
+ async function pdf(dataBuffer, options) {
+@@ -29,11 +28,6 @@
+ 		}
+ 	}
+ 
+-	// non-promise (not going to be used)
+-	if (TEST_MODE) {
+-		let fs = require('fs');
+-		let buffer = fs.readFileSync('./test/data/05-versions-space.pdf');
+-		dataBuffer = buffer;
+-	}
+ 
+ 	let ret = {
+ 		numpages: 0,
