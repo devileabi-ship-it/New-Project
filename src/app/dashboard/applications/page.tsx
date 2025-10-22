@@ -7,8 +7,8 @@ import type { ApplicationStatus } from '@/types';
 import { formatDistanceToNow } from 'date-fns';
 import { useApplicationStore } from '@/stores/application-store';
 import { FileText, Loader2 } from 'lucide-react';
-import { useUser } from '@/firebase';
 import { useMemo } from 'react';
+import { useProfileStore } from '@/stores/profile-store';
 
 const statusStyles: Record<ApplicationStatus, string> = {
     pending: 'bg-yellow-100 text-yellow-800 border-yellow-300 dark:bg-yellow-900/50 dark:text-yellow-200 dark:border-yellow-700/50',
@@ -19,15 +19,15 @@ const statusStyles: Record<ApplicationStatus, string> = {
 
 export default function ApplicationsPage() {
     const { applications } = useApplicationStore();
-    const { user, isUserLoading } = useUser();
+    const { profile } = useProfileStore();
 
     const userApplications = useMemo(() => {
-        if (!user) return [];
-        return applications.filter(app => app.candidateId === user.uid);
-    }, [applications, user]);
+        if (!profile) return [];
+        return applications.filter(app => app.candidateId === profile.uid);
+    }, [applications, profile]);
 
     const renderContent = () => {
-        if (isUserLoading) {
+        if (!profile) {
              return (
                 <div className="flex flex-col items-center justify-center h-full min-h-[400px]">
                     <Loader2 className="h-12 w-12 text-muted-foreground animate-spin mb-4" />
