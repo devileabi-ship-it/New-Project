@@ -7,6 +7,8 @@ import type { Application, ApplicationStatus } from '@/types';
 import { formatDistanceToNow } from 'date-fns';
 import { useApplicationStore } from '@/stores/application-store';
 import { FileText } from 'lucide-react';
+import { useUser } from '@/firebase';
+import { useMemo } from 'react';
 
 const statusStyles: Record<ApplicationStatus, string> = {
     pending: 'bg-yellow-100 text-yellow-800 border-yellow-300',
@@ -17,6 +19,12 @@ const statusStyles: Record<ApplicationStatus, string> = {
 
 export default function ApplicationsPage() {
     const { applications } = useApplicationStore();
+    const { user } = useUser();
+
+    const userApplications = useMemo(() => {
+        if (!user) return [];
+        return applications.filter(app => app.candidateId === user.uid);
+    }, [applications, user]);
 
     return (
         <div>
@@ -30,7 +38,7 @@ export default function ApplicationsPage() {
                     <CardDescription>Here's a list of jobs you've applied for and their current status.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    {applications.length > 0 ? (
+                    {userApplications.length > 0 ? (
                         <Table>
                             <TableHeader>
                                 <TableRow>
@@ -41,7 +49,7 @@ export default function ApplicationsPage() {
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {applications.map(app => (
+                                {userApplications.map(app => (
                                     <TableRow key={app.id}>
                                         <TableCell className="font-medium">{app.jobTitle}</TableCell>
                                         <TableCell>{app.company}</TableCell>
