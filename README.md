@@ -16,8 +16,8 @@ To get this project up and running on your local machine, follow the steps below
 
 First, you need to configure your environment variables to connect to your Firebase project.
 
-1.  Rename the `.env` file to `.env.local`.
-2.  Open `.env.local` and add the following, replacing the placeholder values with your actual Firebase project configuration. You can find these values in your Firebase project settings.
+1.  If you don't have one, rename the `.env` file to `.env.local`.
+2.  Open `.env.local` and add the following variables.
 
     ```
     # Firebase Environment Variables
@@ -32,7 +32,16 @@ First, you need to configure your environment variables to connect to your Fireb
     NEXT_PUBLIC_FIREBASE_APP_ID=your_firebase_app_id
     ```
 
-3.  Additionally, update the Firebase configuration in `src/firebase/config.ts` with your project's details.
+3.  **How to find these values:**
+    *   Go to the [Firebase Console](https://console.firebase.google.com/) and select your project.
+    *   Click the **gear icon** next to "Project Overview" and go to **Project settings**.
+    *   In the **General** tab, scroll down to the "Your apps" section.
+    *   Select your web app (or create one if you haven't).
+    *   Under **Firebase SDK snippet**, select the **Config** option.
+    *   You will see an object with keys like `apiKey`, `authDomain`, `projectId`, etc. Copy these values and paste them into your `.env.local` file.
+    *   You can get your `GEMINI_API_KEY` from the [Google AI Studio](https://aistudio.google.com/app/apikey).
+
+4.  Additionally, update the Firebase configuration in `src/firebase/config.ts` with your project's details to ensure it matches.
 
 ### 2. Install Dependencies
 
