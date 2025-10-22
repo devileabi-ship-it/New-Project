@@ -17,15 +17,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { ListFilter } from 'lucide-react';
-
-const mockApplications: Application[] = [
-    { id: 'app1', candidateId: 'user1', candidateName: 'Alex Doe', jobId: 'job1', jobTitle: 'Senior Software Engineer', status: 'pending', appliedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString() },
-    { id: 'app2', candidateId: 'user2', candidateName: 'Jane Smith', jobId: 'job2', jobTitle: 'Product Manager', status: 'reviewed', appliedAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString() },
-    { id: 'app3', candidateId: 'user3', candidateName: 'Michael Johnson', jobId: 'job1', jobTitle: 'Senior Software Engineer', status: 'approved', appliedAt: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString() },
-    { id: 'app4', candidateId: 'user4', candidateName: 'Emily White', jobId: 'job3', jobTitle: 'UX Designer', status: 'pending', appliedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString() },
-    { id: 'app5', candidateId: 'user5', candidateName: 'Chris Brown', jobId: 'job4', jobTitle: 'Data Scientist', status: 'rejected', appliedAt: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000).toISOString() },
-];
-
+import { useApplicationStore } from '@/stores/application-store';
 
 const statusStyles: Record<ApplicationStatus, string> = {
     pending: 'bg-yellow-100 text-yellow-800 border-yellow-300',
@@ -35,6 +27,7 @@ const statusStyles: Record<ApplicationStatus, string> = {
 };
 
 export default function HRApplicationsPage() {
+    const { applications } = useApplicationStore();
     const [statusFilters, setStatusFilters] = useState<ApplicationStatus[]>([]);
 
     const toggleFilter = (status: ApplicationStatus) => {
@@ -44,8 +37,8 @@ export default function HRApplicationsPage() {
     };
 
     const filteredApplications = statusFilters.length > 0 
-        ? mockApplications.filter(app => statusFilters.includes(app.status))
-        : mockApplications;
+        ? applications.filter(app => statusFilters.includes(app.status))
+        : applications;
 
     return (
         <div>
@@ -57,7 +50,7 @@ export default function HRApplicationsPage() {
                 <CardHeader className="flex flex-row items-center justify-between">
                     <div>
                         <CardTitle className="font-headline">All Applications</CardTitle>
-                        <CardDescription>Showing {filteredApplications.length} of {mockApplications.length} applications.</CardDescription>
+                        <CardDescription>Showing {filteredApplications.length} of {applications.length} applications.</CardDescription>
                     </div>
                      <DropdownMenu>
                         <DropdownMenuTrigger asChild>
