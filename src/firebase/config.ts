@@ -1,8 +1,8 @@
 export const firebaseConfig = {
-  "projectId": "studio-8767142487-956e6",
-  "appId": "1:105432508769:web:619168ac2a83a0d774bd20",
-  "apiKey": "AIzaSyDzsag2yPdqk6Pc7CEfg3Kl9kmYhNJYx_g",
-  "authDomain": "studio-8767142487-956e6.firebaseapp.com",
-  "measurementId": "",
-  "messagingSenderId": "105432508769"
+  "projectId": "careercraft-ai-f9d3e",
+  "appId": "1:460293282255:web:158482d348e64c5387d8e8",
+  "storageBucket": "careercraft-ai-f9d3e.appspot.com",
+  "apiKey": "AIzaSyAZL4R_O3gA3o7DE863f5gSCdC8vYj50o8",
+  "authDomain": "careercraft-ai-f9d3e.firebaseapp.com",
+  "messagingSenderId": "460293282255"
 };

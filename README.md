@@ -41,8 +41,6 @@ First, you need to configure your environment variables to connect to your Fireb
     *   You will see an object with keys like `apiKey`, `authDomain`, `projectId`, etc. Copy these values and paste them into your `.env.local` file.
     *   You can get your `GEMINI_API_KEY` from the [Google AI Studio](https://aistudio.google.com/app/apikey).
 
-4.  Additionally, update the Firebase configuration in `src/firebase/config.ts` with your project's details to ensure it matches.
-
 ### 2. Install Dependencies
 
 Open your terminal in the project root and run the following command to install all the necessary packages:
