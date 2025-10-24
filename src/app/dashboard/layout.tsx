@@ -6,7 +6,7 @@ import { UserNav } from '@/components/user-nav';
 import { motion } from 'framer-motion';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useRouter, usePathname } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { doc, getDoc } from 'firebase/firestore';
 import type { UserProfile } from '@/types';
 import { useProfileStore } from '@/stores/profile-store';
@@ -41,7 +41,7 @@ export default function DashboardLayout({
   }, [user, isUserLoading, router, resetApplicationStore, resetResumeStore, resetProfileStore]);
 
   useEffect(() => {
-    if (user) {
+    if (user && firestore) {
       const userDocRef = doc(firestore, 'users', user.uid);
       setIsProfileLoading(true);
       getDoc(userDocRef).then(docSnap => {
@@ -56,7 +56,7 @@ export default function DashboardLayout({
   }, [user, firestore, setProfile]);
 
   useEffect(() => {
-    if (user && profile) {
+    if (user && profile && firestore) {
       // If the firebase user exists but the profile in the store is for a different user, reset stores.
       if (user.uid !== profile.uid) {
         resetApplicationStore();
@@ -71,7 +71,7 @@ export default function DashboardLayout({
         unsubApps();
       }
     }
-  }, [user, profile, subscribeToResume, subscribeToApplications, resetApplicationStore, resetResumeStore]);
+  }, [user, profile, subscribeToResume, subscribeToApplications, resetApplicationStore, resetResumeStore, firestore]);
 
 
   const loading = isUserLoading || isProfileLoading;
