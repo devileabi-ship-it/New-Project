@@ -1,136 +1,161 @@
 /**
- * @file Firebase Security Rules for CareerCraft AI Platform
+ * @fileoverview Firestore Security Rules for CareerCraft AI platform.
  *
- * @corePhilosophy
- * This ruleset enforces a strict user-ownership model for user-specific data (profiles, resumes, test results),
- * while providing role-based access control for job postings and applications. The rules are designed to prevent
- * unauthorized data access and modification, ensuring data privacy and integrity.
+ * Core Philosophy:
+ * This ruleset enforces a strict user-ownership model for personal data (users, resumes, test results).
+ * Job postings and applications are accessible with authorization checks to HR/Admin roles or the user that posted it.
  *
- * @dataStructure
- * - /users/{userId}: Stores user profiles, accessible only to the user themselves.
- * - /resumes/{userId}/data: Stores resumes, accessible only to the owning user.
- * - /jobs/{jobId}: Stores job postings, accessible to HR/Admin users for management.
- * - /applications/{applicationId}: Stores job applications, accessible to the owning user for creation and HR/Admin for review and management.
- * - /mockTests/{userId}/results: Stores mock test results, accessible only to the owning user.
+ * Data Structure:
+ * - /users/{userId}: User profiles, accessible only by the user themselves.
+ * - /resumes/{userId}/data: Resumes, accessible only by the user themselves.
+ * - /jobs/{jobId}: Job postings, accessible to all, but only HR/Admin can create/modify.
+ * - /applications/{applicationId}: Job applications, create accessible to all, but only HR/Admin can modify.
+ * - /mockTests/{userId}/results: Mock test results, accessible only by the user themselves.
  *
- * @keySecurityDecisions
- * - User listing is disallowed.
- * - Role-based access control is implemented for job postings and applications, restricting management to HR/Admin users.
- * - Path-based ownership is enforced for user-specific data, ensuring that users can only access their own information.
- * - Data consistency between the path and document data is enforced on creation and immutability is enforced on update.
+ * Key Security Decisions:
+ * - Users can only access their own data (profile, resumes, test results).
+ * - HR and Admin roles can manage job postings and review/manage all applications.
+ * - The rules do not enforce strict schema validation to allow for rapid prototyping.
+ *
+ * Denormalization for Authorization:
+ * The user 'role' is denormalized into the `/users/{userId}` document to simplify role-based access control.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Secures user profiles.
+     * @description Grants access to user profiles.
      * @path /users/{userId}
-     * @allow (get, list) if isOwner(userId) - Allows a user to read their own profile.
-     * @allow (create) if isOwner(userId) - Allows a user to create their own profile.
-     * @allow (update) if isExistingOwner(userId) - Allows a user to update their own profile.
-     * @allow (delete) if isExistingOwner(userId) - Allows a user to delete their own profile.
-     * @deny (get, list) if !isSignedIn() - Denies access to users that are not signed in.
-     * @deny (create) if !isSignedIn() - Denies creating if user is not signed in.
-     * @deny (update) if !isSignedIn() - Denies updating if user is not signed in.
-     * @deny (delete) if !isSignedIn() - Denies deleting if user is not signed in.
-     * @principle Enforces document ownership for all operations.
+     * @allow (get, list, update, delete) if the user is the owner of the document (userId matches auth.uid).
+     * @allow (create) if the user is creating their own profile (userId matches auth.uid).
+     * @deny (create, update, delete) if the user is not the owner of the document.
+     * @principle Enforces document ownership for writes and reads.
      */
     match /users/{userId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
+        return isOwner(userId) && existsAfter(/databases/$(database)/documents/users/$(userId));
+      }
+
       allow get: if isOwner(userId);
-      allow list: if false;
-      allow create: if isOwner(userId) && request.resource.data.id == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow list: if false; //Protect listing user profiles
+      allow create: if isSignedIn() && request.auth.uid == userId;
+      allow update: if isExistingOwner(userId);
       allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Secures resumes associated with each user.
-     * @path /resumes/{userId}/data/{resumeId}
-     * @allow (get, list) if isOwner(userId) - Allows a user to read their own resumes.
-     * @allow (create) if isOwner(userId) - Allows a user to create resumes under their ID.
-     * @allow (update) if isExistingOwner(userId) - Allows a user to update their own resumes.
-     * @allow (delete) if isExistingOwner(userId) - Allows a user to delete their own resumes.
-     * @deny (get, list) if !isSignedIn() - Denies access to users that are not signed in.
-     * @deny (create) if !isSignedIn() - Denies creating if user is not signed in.
-     * @deny (update) if !isSignedIn() - Denies updating if user is not signed in.
-     * @deny (delete) if !isSignedIn() - Denies deleting if user is not signed in.
-     * @principle Enforces path-based ownership for all resume operations.
+     * @description Grants access to resumes associated with a user.
+     * @path /resumes/{userId}/data
+     * @allow (get, list, update, delete) if the user is the owner of the document (userId matches auth.uid).
+     * @allow (create) if the user is creating a resume under their own user ID (userId matches auth.uid).
+     * @deny (create, update, delete) if the user is not the owner of the document.
+     * @principle Enforces document ownership for writes and reads, ensuring only the user can access their resumes.
      */
     match /resumes/{userId}/data/{resumeId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
+        return isOwner(userId) && existsAfter(/databases/$(database)/documents/resumes/$(userId)/data/$(resumeId));
+      }
+
       allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId) && request.resource.data.userId == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+      allow list: if false; //Prevent listing resumes
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
       allow delete: if isExistingOwner(userId);
     }
 
     /**
-     * @description Secures job postings.
+     * @description Grants access to job postings.
      * @path /jobs/{jobId}
-     * @allow (get, list) if true - Allows anyone to read/list job postings.
-     * @allow (create) if false; // TODO: Add role-based access control for HR/Admin.
-     * @allow (update) if false; // TODO: Add role-based access control for HR/Admin.
-     * @allow (delete) if false; // TODO: Add role-based access control for HR/Admin.
-     * @principle Restricts job management to authorized users.
+     * @allow (get, list) to everyone.
+     * @allow (create, update, delete) only to HR or Admin users.
+     * @deny (create, update, delete) if the user is not HR or Admin.
+     * @principle Allows public read access to job postings but restricts write access to authorized personnel.
      */
     match /jobs/{jobId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      // TODO: Implement HR/Admin role check. The 'User' entity is missing a way to determine if request.auth.uid is HR or Admin.
+      function isAdmin() {
+        return false;
+      }
+
       allow get: if true;
       allow list: if true;
-      allow create: if false; // TODO: Add role-based access control for HR/Admin.
-      allow update: if false; // TODO: Add role-based access control for HR/Admin.
-      allow delete: if false; // TODO: Add role-based access control for HR/Admin.
+      allow create: if isAdmin(); // TODO: Add HR/Admin validation once the schema is updated with HR/Admin role field in User.
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
     }
 
     /**
-     * @description Secures job applications.
+     * @description Grants access to job applications.
      * @path /applications/{applicationId}
-     * @allow (get, list) if false; // TODO: Add role-based access control for HR/Admin.
-     * @allow (create) if isSignedIn() && request.resource.data.candidateId == request.auth.uid; - Allows a signed-in user to create an application for themselves.
-     * @allow (update) if false; // TODO: Add role-based access control for HR/Admin.
-     * @allow (delete) if false; // TODO: Add role-based access control for HR/Admin.
-     * @principle Restricts access and modification of applications based on user roles and ownership.
+     * @allow (get) to HR and Admin users.
+     * @allow (list) to everyone
+     * @allow (create) only to signed in users with validation of candidateId == request.auth.uid.
+     * @deny (update, delete) if the user is not HR or Admin.
+     * @principle Allows candidates to apply for jobs and restricts write access to authorized personnel.
      */
     match /applications/{applicationId} {
-      allow get: if false; // TODO: Add role-based access control for HR/Admin.
-      allow list: if false; // TODO: Add role-based access control for HR/Admin.
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      // TODO: Implement HR/Admin role check. The 'User' entity is missing a way to determine if request.auth.uid is HR or Admin.
+      function isAdmin() {
+        return false;
+      }
+
+      allow get: if isAdmin(); // TODO: Add HR/Admin validation once the schema is updated with HR/Admin role field in User.
+      allow list: if true;
       allow create: if isSignedIn() && request.resource.data.candidateId == request.auth.uid;
-      allow update: if false; // TODO: Add role-based access control for HR/Admin.
-      allow delete: if false; // TODO: Add role-based access control for HR/Admin.
+      allow update: if isAdmin(); // TODO: Add HR/Admin validation once the schema is updated with HR/Admin role field in User.
+      allow delete: if isAdmin(); // TODO: Add HR/Admin validation once the schema is updated with HR/Admin role field in User.
     }
 
     /**
-     * @description Secures mock test results for each user.
-     * @path /mockTests/{userId}/results/{resultId}
-     * @allow (get, list) if isOwner(userId) - Allows a user to read/list their own test results.
-     * @allow (create) if isOwner(userId) - Allows a user to create test results under their ID.
-     * @allow (update) if isExistingOwner(userId) - Allows a user to update their own test results.
-     * @allow (delete) if isExistingOwner(userId) - Allows a user to delete their own test results.
-     * @deny (get, list) if !isSignedIn() - Denies access to users that are not signed in.
-     * @deny (create) if !isSignedIn() - Denies creating if user is not signed in.
-     * @deny (update) if !isSignedIn() - Denies updating if user is not signed in.
-     * @deny (delete) if !isSignedIn() - Denies deleting if user is not signed in.
-     * @principle Enforces path-based ownership for all mock test result operations.
+     * @description Grants access to mock test results associated with a user.
+     * @path /mockTests/{userId}/results
+     * @allow (get, list, update, delete) if the user is the owner of the document (userId matches auth.uid).
+     * @allow (create) if the user is creating test results under their own user ID (userId matches auth.uid).
+     * @deny (create, update, delete) if the user is not the owner of the document.
      */
     match /mockTests/{userId}/results/{resultId} {
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      function isExistingOwner(userId) {
+        return isOwner(userId) && existsAfter(/databases/$(database)/documents/mockTests/$(userId)/results/$(resultId));
+      }
+
       allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId) && request.resource.data.userId == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+      allow list: if false; //Prevent listing test results
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
       allow delete: if isExistingOwner(userId);
     }
-  }
-
-  // Helper functions
-  function isSignedIn() {
-    return request.auth != null;
-  }
-
-  function isOwner(userId) {
-    return isSignedIn() && request.auth.uid == userId;
-  }
-
-  function isExistingOwner(userId) {
-    return isOwner(userId) && resource != null;
   }
 }

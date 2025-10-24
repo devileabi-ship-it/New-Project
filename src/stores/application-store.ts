@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { Application, ApplicationStatus } from '@/types';
+import type { Application, ApplicationStatus, UserRole } from '@/types';
 import { collection, doc, addDoc, updateDoc, onSnapshot, Unsubscribe, query, where } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { errorEmitter } from '@/firebase/error-emitter';
@@ -8,7 +8,7 @@ import { FirestorePermissionError } from '@/firebase/errors';
 interface ApplicationState {
   applications: Application[];
   isLoading: boolean;
-  subscribeToApplications: (userId: string, role: 'candidate' | 'hr') => Unsubscribe;
+  subscribeToApplications: (userId: string, role: UserRole) => Unsubscribe;
   addApplication: (application: Omit<Application, 'id'>) => Promise<void>;
   updateApplicationStatus: (applicationId: string, status: ApplicationStatus) => Promise<void>;
   reset: () => void;
@@ -35,7 +35,7 @@ export const useApplicationStore = create<ApplicationState>((set) => ({
       set({ applications, isLoading: false });
     }, (error) => {
       const contextualError = new FirestorePermissionError({
-        path: 'applications',
+        path: `applications where candidateId == ${userId}`,
         operation: 'list',
       });
       errorEmitter.emit('permission-error', contextualError);
