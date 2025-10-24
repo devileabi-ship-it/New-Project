@@ -2,6 +2,8 @@ import { create } from 'zustand';
 import type { ParseResumeOutput } from '@/ai/flows/parse-resume';
 import { doc, setDoc, onSnapshot, Unsubscribe } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 interface ResumeState {
   analysisResult: ParseResumeOutput | null;
@@ -28,17 +30,27 @@ export const useResumeStore = create<ResumeState>((set, get) => ({
         set({ analysisResult: null, isLoading: false });
       }
     }, (error) => {
-      console.error("Failed to subscribe to resume:", error);
-      set({ isLoading: false });
+      const contextualError = new FirestorePermissionError({
+        path: `resumes/${userId}`,
+        operation: 'get',
+      });
+      errorEmitter.emit('permission-error', contextualError);
+      set({ isLoading: false, analysisResult: null });
     });
     return unsubscribe;
   },
   setAnalysisResult: async (userId, result) => {
     if (result) {
       const docRef = doc(db, 'resumes', userId);
-      await setDoc(docRef, result);
+      setDoc(docRef, result).catch(error => {
+        const contextualError = new FirestorePermissionError({
+          path: `resumes/${userId}`,
+          operation: 'write',
+          requestResourceData: result,
+        });
+        errorEmitter.emit('permission-error', contextualError);
+      });
     }
-    // State will be updated by the onSnapshot listener
   },
   reset: () => {
     set(initialState);
