@@ -16,18 +16,18 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { ListFilter } from 'lucide-react';
+import { ListFilter, Loader2 } from 'lucide-react';
 import { useApplicationStore } from '@/stores/application-store';
 
 const statusStyles: Record<ApplicationStatus, string> = {
-    pending: 'bg-yellow-100 text-yellow-800 border-yellow-300',
-    reviewed: 'bg-blue-100 text-blue-800 border-blue-300',
-    approved: 'bg-green-100 text-green-800 border-green-300',
-    rejected: 'bg-red-100 text-red-800 border-red-300',
+    pending: 'bg-yellow-100 text-yellow-800 border-yellow-300 dark:bg-yellow-900/50 dark:text-yellow-200 dark:border-yellow-700/50',
+    reviewed: 'bg-blue-100 text-blue-800 border-blue-300 dark:bg-blue-900/50 dark:text-blue-200 dark:border-blue-700/50',
+    approved: 'bg-green-100 text-green-800 border-green-300 dark:bg-green-900/50 dark:text-green-200 dark:border-green-700/50',
+    rejected: 'bg-red-100 text-red-800 border-red-300 dark:bg-red-900/50 dark:text-red-200 dark:border-red-700/50',
 };
 
 export default function HRApplicationsPage() {
-    const { applications } = useApplicationStore();
+    const { applications, isLoading } = useApplicationStore();
     const [statusFilters, setStatusFilters] = useState<ApplicationStatus[]>([]);
 
     const toggleFilter = (status: ApplicationStatus) => {
@@ -76,34 +76,41 @@ export default function HRApplicationsPage() {
                     </DropdownMenu>
                 </CardHeader>
                 <CardContent>
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>Candidate</TableHead>
-                                <TableHead>Job Title</TableHead>
-                                <TableHead>Applied</TableHead>
-                                <TableHead>Status</TableHead>
-                                <TableHead><span className="sr-only">Actions</span></TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {filteredApplications.map(app => (
-                                <TableRow key={app.id}>
-                                    <TableCell className="font-medium">{app.candidateName}</TableCell>
-                                    <TableCell>{app.jobTitle}</TableCell>
-                                    <TableCell>{formatDistanceToNow(new Date(app.appliedAt), { addSuffix: true })}</TableCell>
-                                    <TableCell>
-                                        <Badge variant="outline" className={`capitalize ${statusStyles[app.status]}`}>{app.status}</Badge>
-                                    </TableCell>
-                                    <TableCell className="text-right">
-                                        <Button asChild variant="ghost" size="sm">
-                                            <Link href={`/dashboard/hr/applications/${app.id}`}>View</Link>
-                                        </Button>
-                                    </TableCell>
+                    {isLoading ? (
+                         <div className="flex flex-col items-center justify-center h-full min-h-[400px]">
+                            <Loader2 className="h-12 w-12 text-muted-foreground animate-spin mb-4" />
+                            <p className="text-lg font-semibold">Loading applications...</p>
+                        </div>
+                    ) : (
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Candidate</TableHead>
+                                    <TableHead>Job Title</TableHead>
+                                    <TableHead>Applied</TableHead>
+                                    <TableHead>Status</TableHead>
+                                    <TableHead><span className="sr-only">Actions</span></TableHead>
                                 </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
+                            </TableHeader>
+                            <TableBody>
+                                {filteredApplications.map(app => (
+                                    <TableRow key={app.id}>
+                                        <TableCell className="font-medium">{app.candidateName}</TableCell>
+                                        <TableCell>{app.jobTitle}</TableCell>
+                                        <TableCell>{formatDistanceToNow(new Date(app.appliedAt), { addSuffix: true })}</TableCell>
+                                        <TableCell>
+                                            <Badge variant="outline" className={`capitalize ${statusStyles[app.status]}`}>{app.status}</Badge>
+                                        </TableCell>
+                                        <TableCell className="text-right">
+                                            <Button asChild variant="ghost" size="sm">
+                                                <Link href={`/dashboard/hr/applications/${app.id}`}>View</Link>
+                                            </Button>
+                                        </TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                    )}
                 </CardContent>
             </Card>
         </div>

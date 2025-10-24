@@ -16,16 +16,17 @@ import Link from 'next/link';
 import { useProfileStore } from '@/stores/profile-store';
 import { useApplicationStore } from '@/stores/application-store';
 import { nanoid } from 'nanoid';
+import type { Job } from '@/types';
 
 const APPLICATION_LIMIT = 3;
 
 export default function RecommendedJobsPage() {
-  const [isLoading, setIsLoading] = useState(true);
-  const [jobs, setJobs] = useState<RecommendJobsOutput>([]);
+  const [isFetchingJobs, setIsFetchingJobs] = useState(true);
+  const [jobs, setJobs] = useState<(Job & { recommendationId: string })[]>([]);
   const { toast } = useToast();
   const { profile } = useProfileStore();
-  const { analysisResult } = useResumeStore();
-  const { applications, addApplication } = useApplicationStore();
+  const { analysisResult, isLoading: isResumeLoading } = useResumeStore();
+  const { applications, addApplication, isLoading: isAppsLoading } = useApplicationStore();
 
   const atsScore = analysisResult?.atsScore ?? 0;
   const canViewJobs = atsScore >= 80;
@@ -51,36 +52,36 @@ export default function RecommendedJobsPage() {
   const hasReachedLimit = applicationsThisMonth >= APPLICATION_LIMIT;
 
   useEffect(() => {
-    if (!canViewJobs) {
-      setIsLoading(false);
+    if (!canViewJobs || isResumeLoading) {
+      setIsFetchingJobs(false);
       return;
     }
 
     const fetchJobs = async () => {
-      setIsLoading(true);
+      setIsFetchingJobs(true);
       try {
-        // In a real app, you'd fetch resume data from Firestore and real jobs
-        const mockResumeData = {
-          skills: analysisResult?.skills.join(', ') || 'React, TypeScript, Next.js, Node.js',
-          experience: analysisResult?.summary || '5 years as a Senior Software Engineer',
-          title: 'Senior Software Engineer', // This would come from parsed data
-          isDisabled: profile?.isDisabled || false,
-        };
-        const result = await recommendJobs(mockResumeData);
-        // Add a unique ID to each job for tracking applications
-        const jobsWithIds = result.map(job => ({...job, id: nanoid()}));
-        setJobs(jobsWithIds);
+        if (analysisResult && profile) {
+          const mockResumeData = {
+            skills: analysisResult.skills.join(', '),
+            experience: analysisResult.summary,
+            title: 'Software Engineer', // This would come from parsed data in a real app
+            isDisabled: profile.isDisabled || false,
+          };
+          const result = await recommendJobs(mockResumeData);
+          const jobsWithIds = result.map(job => ({ ...job, recommendationId: nanoid() }));
+          setJobs(jobsWithIds);
+        }
       } catch (error) {
         console.error(error);
         toast({ variant: 'destructive', title: 'Failed to fetch jobs', description: 'An error occurred while fetching job recommendations.' });
       } finally {
-        setIsLoading(false);
+        setIsFetchingJobs(false);
       }
     };
     fetchJobs();
-  }, [toast, profile, canViewJobs, analysisResult]);
+  }, [toast, profile, canViewJobs, analysisResult, isResumeLoading]);
 
-  const handleApply = (job: RecommendJobsOutput[0] & { id: string }) => {
+  const handleApply = (job: Job) => {
     if (!profile) return;
     if (hasReachedLimit) {
       toast({
@@ -92,7 +93,6 @@ export default function RecommendedJobsPage() {
     }
     
     addApplication({
-      id: nanoid(),
       candidateId: profile.uid,
       candidateName: profile.name || 'Test Candidate',
       jobId: job.id,
@@ -108,6 +108,8 @@ export default function RecommendedJobsPage() {
     const companyKey = `logo-${company.toLowerCase().split(' ')[0]}`;
     return placeholderImages.placeholderImages.find(p => p.id === companyKey) || placeholderImages.placeholderImages.find(p => p.id === "logo-google");
   };
+  
+  const isLoading = isFetchingJobs || isResumeLoading || isAppsLoading;
 
   return (
     <div>
@@ -116,7 +118,7 @@ export default function RecommendedJobsPage() {
         description={canViewJobs ? `Here are jobs tailored to your profile. You have applied to ${applicationsThisMonth}/${APPLICATION_LIMIT} jobs this month.` : "Improve your resume's ATS score to unlock job recommendations."}
       />
 
-      {!canViewJobs && (
+      {!canViewJobs && !isResumeLoading && (
         <Card className="flex flex-col items-center justify-center text-center p-8 border-dashed">
             <ShieldAlert className="h-12 w-12 text-accent mb-4" />
             <h2 className="text-2xl font-bold font-headline mb-2">Unlock Job Recommendations</h2>
@@ -129,7 +131,7 @@ export default function RecommendedJobsPage() {
         </Card>
       )}
 
-      {canViewJobs && isLoading && (
+      {isLoading && (
         <div className="grid gap-6 md:grid-cols-2">
             {[...Array(4)].map((_, i) => (
                 <Card key={i}>
@@ -164,7 +166,7 @@ export default function RecommendedJobsPage() {
             const canApply = !isApplied && !hasReachedLimit;
 
             return (
-              <Card key={job.id} className="hover:shadow-lg transition-shadow duration-300">
+              <Card key={job.recommendationId} className="hover:shadow-lg transition-shadow duration-300">
                 <CardHeader>
                   <div className="flex items-start gap-4">
                     {logo && (

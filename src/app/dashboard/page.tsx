@@ -3,13 +3,13 @@ import { PageHeader } from '@/components/page-header';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { ArrowRight, FileText, Briefcase, BarChart, PencilRuler } from 'lucide-react';
+import { ArrowRight, FileText, Briefcase, BarChart, PencilRuler, Loader2 } from 'lucide-react';
 import { useResumeStore } from '@/stores/resume-store';
 import { CircularProgress } from '@/components/dashboard/circular-progress';
 import { useUser } from '@/firebase';
 
 export default function CandidateDashboardPage() {
-  const { analysisResult } = useResumeStore();
+  const { analysisResult, isLoading } = useResumeStore();
   const { user } = useUser();
 
   return (
@@ -19,7 +19,19 @@ export default function CandidateDashboardPage() {
         description="Here's a quick overview of your job search journey."
       />
       
-      {analysisResult && (
+      {isLoading && (
+        <Card className="mb-8">
+            <CardHeader>
+                <CardTitle className="font-headline">Latest Resume Analysis</CardTitle>
+                <CardDescription>A quick look at your resume's performance.</CardDescription>
+            </CardHeader>
+            <CardContent className="flex justify-center items-center h-48">
+              <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            </CardContent>
+        </Card>
+      )}
+
+      {analysisResult && !isLoading && (
         <div className="mb-8">
             <Card>
                 <CardHeader>
@@ -115,7 +127,7 @@ export default function CandidateDashboardPage() {
             </p>
           </CardContent>
            <div className="p-6 pt-0">
-            <Button asChild className="w-full" disabled={!analysisResult || analysisResult.atsScore < 80}>
+            <Button asChild className="w-full" disabled={isLoading || !analysisResult || analysisResult.atsScore < 80}>
               <Link href="/dashboard/jobs">View Jobs <ArrowRight className="ml-2 h-4 w-4" /></Link>
             </Button>
           </div>

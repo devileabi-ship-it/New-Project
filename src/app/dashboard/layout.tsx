@@ -1,13 +1,13 @@
 'use client';
 
-import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { useUser, useFirestore } from '@/firebase';
 import { DashboardSidebar } from '@/components/dashboard/sidebar';
 import { UserNav } from '@/components/user-nav';
 import { motion } from 'framer-motion';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useRouter, usePathname } from 'next/navigation';
 import { useEffect } from 'react';
-import { doc } from 'firebase/firestore';
+import { doc, getDoc } from 'firebase/firestore';
 import type { UserProfile } from '@/types';
 import { useProfileStore } from '@/stores/profile-store';
 import { useApplicationStore } from '@/stores/application-store';
@@ -24,15 +24,12 @@ export default function DashboardLayout({
   const pathname = usePathname();
   const firestore = useFirestore();
   const { setProfile, profile } = useProfileStore();
-  const { reset: resetApplicationStore } = useApplicationStore();
-  const { reset: resetResumeStore } = useResumeStore();
+  const { reset: resetApplicationStore, subscribeToApplications } = useApplicationStore();
+  const { reset: resetResumeStore, subscribeToResume } = useResumeStore();
   const { reset: resetProfileStore } = useProfileStore();
 
-  const userDocRef = useMemoFirebase(
-    () => (user ? doc(firestore, 'users', user.uid) : null),
-    [user, firestore]
-  );
-  const { data: userProfile, isLoading: isProfileLoading } = useDoc<UserProfile>(userDocRef);
+  const [userProfile, setUserProfile] =  useState<UserProfile | null>(null);
+  const [isProfileLoading, setIsProfileLoading] = useState(true);
   
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -44,16 +41,38 @@ export default function DashboardLayout({
   }, [user, isUserLoading, router, resetApplicationStore, resetResumeStore, resetProfileStore]);
 
   useEffect(() => {
-    // If the firebase user exists but the profile in the store is for a different user, reset stores.
-    if (user && profile && user.uid !== profile.uid) {
-      resetApplicationStore();
-      resetResumeStore();
+    if (user) {
+      const userDocRef = doc(firestore, 'users', user.uid);
+      setIsProfileLoading(true);
+      getDoc(userDocRef).then(docSnap => {
+        if (docSnap.exists()) {
+          const profileData = { uid: docSnap.id, ...docSnap.data() } as UserProfile;
+          setUserProfile(profileData);
+          setProfile(profileData);
+        }
+        setIsProfileLoading(false);
+      });
     }
-    
-    if (userProfile) {
-      setProfile(userProfile);
+  }, [user, firestore, setProfile]);
+
+  useEffect(() => {
+    if (user && profile) {
+      // If the firebase user exists but the profile in the store is for a different user, reset stores.
+      if (user.uid !== profile.uid) {
+        resetApplicationStore();
+        resetResumeStore();
+      }
+      
+      const unsubResume = subscribeToResume(user.uid);
+      const unsubApps = subscribeToApplications(user.uid, profile.role);
+
+      return () => {
+        unsubResume();
+        unsubApps();
+      }
     }
-  }, [user, profile, userProfile, setProfile, resetApplicationStore, resetResumeStore]);
+  }, [user, profile, subscribeToResume, subscribeToApplications, resetApplicationStore, resetResumeStore]);
+
 
   const loading = isUserLoading || isProfileLoading;
 

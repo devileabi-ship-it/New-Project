@@ -4,13 +4,13 @@ import { PageHeader } from '@/components/page-header';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { ArrowLeft, Check, ThumbsDown, ThumbsUp, X } from 'lucide-react';
+import { ArrowLeft, Check, ThumbsDown, ThumbsUp, X, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { CircularProgress } from '@/components/dashboard/circular-progress';
 import { Badge } from '@/components/ui/badge';
 import { useApplicationStore } from '@/stores/application-store';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 
 // Mock data, in a real app this would be fetched from Firestore
 const mockApplicationDetail = {
@@ -31,14 +31,20 @@ export default function ApplicationDetailPage({ params }: { params: { id: string
     const router = useRouter();
     const { toast } = useToast();
     const { id } = params;
-    const { applications, updateApplicationStatus } = useApplicationStore();
+    const { applications, updateApplicationStatus, isLoading } = useApplicationStore();
     
-    // In a real app, you would fetch application data by ID, here we find it from the store
-    const application = applications.find(app => app.id === id);
+    const application = useMemo(() => applications.find(app => app.id === id), [applications, id]);
+
+    if (isLoading) {
+         return (
+             <div className="flex flex-col items-center justify-center h-full min-h-[400px]">
+                <Loader2 className="h-12 w-12 text-muted-foreground animate-spin mb-4" />
+                <p className="text-lg font-semibold">Loading Application...</p>
+            </div>
+        )
+    }
 
     if (!application) {
-        // Fallback for when the application is not in the store (e.g. direct navigation)
-        // In a real app, this would trigger a fetch from Firestore
         return (
              <div className="flex flex-col items-center justify-center h-full min-h-[400px]">
                 <p className="text-lg font-semibold">Application not found</p>
@@ -50,14 +56,14 @@ export default function ApplicationDetailPage({ params }: { params: { id: string
         )
     }
 
-    const handleApprove = () => {
-        updateApplicationStatus(id, 'approved');
+    const handleApprove = async () => {
+        await updateApplicationStatus(id, 'approved');
         toast({ title: "Application Approved", description: `${application.candidateName}'s application has been approved.` });
         router.push('/dashboard/hr/applications');
     };
 
-    const handleReject = () => {
-        updateApplicationStatus(id, 'rejected');
+    const handleReject = async () => {
+        await updateApplicationStatus(id, 'rejected');
         toast({ title: "Application Rejected", variant: 'destructive', description: `${application.candidateName}'s application has been rejected.` });
         router.push('/dashboard/hr/applications');
     };

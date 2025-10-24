@@ -17,6 +17,7 @@ import { useResumeStore } from '@/stores/resume-store';
 import Link from 'next/link';
 import { parsePdf } from '@/app/actions/parse-pdf';
 import { Badge } from '@/components/ui/badge';
+import { useUser } from '@/firebase';
 
 const formSchema = z.object({
   resume: z.custom<File>((v) => v instanceof File, {
@@ -32,8 +33,9 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>;
 
 export default function ResumeAnalysisPage() {
-  const [isLoading, setIsLoading] = useState(false);
-  const { analysisResult, setAnalysisResult } = useResumeStore();
+  const [isParsing, setIsParsing] = useState(false);
+  const { analysisResult, setAnalysisResult, isLoading: isStoreLoading } = useResumeStore();
+  const { user } = useUser();
   const { toast } = useToast();
 
   const form = useForm<FormValues>({
@@ -41,8 +43,12 @@ export default function ResumeAnalysisPage() {
   });
 
   const onSubmit = async (data: FormValues) => {
-    setIsLoading(true);
-    setAnalysisResult(null);
+    if (!user) {
+        toast({ variant: 'destructive', title: 'You must be logged in.'});
+        return;
+    }
+
+    setIsParsing(true);
 
     try {
       const formData = new FormData();
@@ -55,7 +61,7 @@ export default function ResumeAnalysisPage() {
       }
       
       const result = await parseResume({ resumeText: text });
-      setAnalysisResult(result);
+      await setAnalysisResult(user.uid, result);
       toast({ title: 'Analysis Complete', description: 'Your resume has been successfully analyzed.' });
 
     } catch (error: any) {
@@ -66,9 +72,11 @@ export default function ResumeAnalysisPage() {
             description: error.message || 'An error occurred while analyzing your resume.' 
         });
     } finally {
-        setIsLoading(false);
+        setIsParsing(false);
     }
   };
+
+  const isLoading = isParsing || isStoreLoading;
 
   return (
     <div>
@@ -103,8 +111,8 @@ export default function ResumeAnalysisPage() {
                         </FormItem>
                     )}
                     />
-                    <Button type="submit" className="w-full" disabled={isLoading}>
-                    {isLoading ? (
+                    <Button type="submit" className="w-full" disabled={isParsing}>
+                    {isParsing ? (
                         <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Analyzing...</>
                     ) : (
                         <><UploadCloud className="mr-2 h-4 w-4" /> Analyze Resume</>
@@ -119,12 +127,12 @@ export default function ResumeAnalysisPage() {
           {isLoading && (
             <div className="flex flex-col items-center justify-center h-full min-h-[400px] bg-card rounded-lg border">
                 <Loader2 className="h-12 w-12 animate-spin text-primary mb-4" />
-                <p className="text-lg font-semibold">Analyzing your resume...</p>
+                <p className="text-lg font-semibold">Loading analysis...</p>
                 <p className="text-muted-foreground">This may take a moment.</p>
             </div>
           )}
 
-          {analysisResult && (
+          {analysisResult && !isLoading && (
              <div className="space-y-6">
                 <Card>
                     <CardHeader>

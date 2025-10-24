@@ -17,7 +17,7 @@ export interface Application {
     candidateName: string;
     jobId: string;
     jobTitle: string;
-    company?: string;
+    company: string;
     status: ApplicationStatus;
     resumeLink?: string;
     appliedAt: string; // ISO date string
@@ -28,11 +28,12 @@ export interface Job {
     title: string;
     company: string;
     description: string;
-    skills: string[];
+    skills: string; // Changed from string[]
     location: string;
     isDisabledFriendly: boolean;
-    postedBy: string; // HR user ID
+    postedBy?: string; // HR user ID
 }
+
 
 export interface ResumeData {
     personal: {

@@ -7,7 +7,6 @@ import type { ApplicationStatus } from '@/types';
 import { formatDistanceToNow } from 'date-fns';
 import { useApplicationStore } from '@/stores/application-store';
 import { FileText, Loader2 } from 'lucide-react';
-import { useMemo } from 'react';
 import { useProfileStore } from '@/stores/profile-store';
 
 const statusStyles: Record<ApplicationStatus, string> = {
@@ -18,16 +17,11 @@ const statusStyles: Record<ApplicationStatus, string> = {
 };
 
 export default function ApplicationsPage() {
-    const { applications } = useApplicationStore();
+    const { applications, isLoading } = useApplicationStore();
     const { profile } = useProfileStore();
 
-    const userApplications = useMemo(() => {
-        if (!profile) return [];
-        return applications.filter(app => app.candidateId === profile.uid);
-    }, [applications, profile]);
-
     const renderContent = () => {
-        if (!profile) {
+        if (isLoading || !profile) {
              return (
                 <div className="flex flex-col items-center justify-center h-full min-h-[400px]">
                     <Loader2 className="h-12 w-12 text-muted-foreground animate-spin mb-4" />
@@ -36,7 +30,7 @@ export default function ApplicationsPage() {
             )
         }
 
-        if (userApplications.length > 0) {
+        if (applications.length > 0) {
             return (
                 <Table>
                     <TableHeader>
@@ -48,7 +42,7 @@ export default function ApplicationsPage() {
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {userApplications.map(app => (
+                        {applications.map(app => (
                             <TableRow key={app.id}>
                                 <TableCell className="font-medium">{app.jobTitle}</TableCell>
                                 <TableCell>{app.company}</TableCell>
