@@ -22,7 +22,9 @@ export const useResumeStore = create<ResumeState>((set, get) => ({
   ...initialState,
   subscribeToResume: (userId) => {
     set({ isLoading: true });
-    const docRef = doc(db, 'resumes', userId);
+    // Correct path: /resumes/{userId}/data/{document}
+    // We'll use a standard "main" document for the user's primary resume data.
+    const docRef = doc(db, 'resumes', userId, 'data', 'main');
     const unsubscribe = onSnapshot(docRef, (docSnap) => {
       if (docSnap.exists()) {
         set({ analysisResult: docSnap.data() as ParseResumeOutput, isLoading: false });
@@ -31,7 +33,7 @@ export const useResumeStore = create<ResumeState>((set, get) => ({
       }
     }, (error) => {
       const contextualError = new FirestorePermissionError({
-        path: `resumes/${userId}`,
+        path: `resumes/${userId}/data/main`,
         operation: 'get',
       });
       errorEmitter.emit('permission-error', contextualError);
@@ -41,10 +43,10 @@ export const useResumeStore = create<ResumeState>((set, get) => ({
   },
   setAnalysisResult: async (userId, result) => {
     if (result) {
-      const docRef = doc(db, 'resumes', userId);
+      const docRef = doc(db, 'resumes', userId, 'data', 'main');
       setDoc(docRef, result).catch(error => {
         const contextualError = new FirestorePermissionError({
-          path: `resumes/${userId}`,
+          path: `resumes/${userId}/data/main`,
           operation: 'write',
           requestResourceData: result,
         });
