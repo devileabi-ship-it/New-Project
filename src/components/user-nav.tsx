@@ -16,6 +16,9 @@ import { LogOut, Settings, User as UserIcon } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import placeholderImages from '@/lib/placeholder-images.json';
 import { useAuth, useUser } from '@/firebase';
+import { useApplicationStore } from '@/stores/application-store';
+import { useProfileStore } from '@/stores/profile-store';
+import { useResumeStore } from '@/stores/resume-store';
 
 const avatarImage = placeholderImages.placeholderImages.find(p => p.id === "avatar-1");
 
@@ -24,8 +27,15 @@ export function UserNav() {
   const auth = useAuth();
   const router = useRouter();
 
+  const applicationStore = useApplicationStore();
+  const profileStore = useProfileStore();
+  const resumeStore = useResumeStore();
+
   const handleLogout = async () => {
     await auth.signOut();
+    applicationStore.reset();
+    profileStore.reset();
+    resumeStore.reset();
     router.push('/login');
   };
 

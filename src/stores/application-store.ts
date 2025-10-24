@@ -6,12 +6,17 @@ interface ApplicationState {
   applications: Application[];
   addApplication: (application: Application) => void;
   updateApplicationStatus: (applicationId: string, status: ApplicationStatus) => void;
+  reset: () => void;
 }
+
+const initialState = {
+  applications: [],
+};
 
 export const useApplicationStore = create<ApplicationState>()(
   persist(
     (set) => ({
-      applications: [],
+      ...initialState,
       addApplication: (application) =>
         set((state) => ({ applications: [...state.applications, application] })),
       updateApplicationStatus: (applicationId, status) =>
@@ -20,6 +25,7 @@ export const useApplicationStore = create<ApplicationState>()(
             app.id === applicationId ? { ...app, status } : app
           ),
         })),
+      reset: () => set(initialState),
     }),
     {
       name: 'application-storage',

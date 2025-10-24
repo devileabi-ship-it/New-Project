@@ -10,6 +10,8 @@ import { useEffect } from 'react';
 import { doc } from 'firebase/firestore';
 import type { UserProfile } from '@/types';
 import { useProfileStore } from '@/stores/profile-store';
+import { useApplicationStore } from '@/stores/application-store';
+import { useResumeStore } from '@/stores/resume-store';
 
 
 export default function DashboardLayout({
@@ -21,7 +23,10 @@ export default function DashboardLayout({
   const router = useRouter();
   const pathname = usePathname();
   const firestore = useFirestore();
-  const { setProfile } = useProfileStore();
+  const { setProfile, profile } = useProfileStore();
+  const { reset: resetApplicationStore } = useApplicationStore();
+  const { reset: resetResumeStore } = useResumeStore();
+  const { reset: resetProfileStore } = useProfileStore();
 
   const userDocRef = useMemoFirebase(
     () => (user ? doc(firestore, 'users', user.uid) : null),
@@ -31,15 +36,24 @@ export default function DashboardLayout({
   
   useEffect(() => {
     if (!isUserLoading && !user) {
+      resetApplicationStore();
+      resetResumeStore();
+      resetProfileStore();
       router.push('/login');
     }
-  }, [user, isUserLoading, router]);
+  }, [user, isUserLoading, router, resetApplicationStore, resetResumeStore, resetProfileStore]);
 
   useEffect(() => {
+    // If the firebase user exists but the profile in the store is for a different user, reset stores.
+    if (user && profile && user.uid !== profile.uid) {
+      resetApplicationStore();
+      resetResumeStore();
+    }
+    
     if (userProfile) {
       setProfile(userProfile);
     }
-  }, [userProfile, setProfile]);
+  }, [user, profile, userProfile, setProfile, resetApplicationStore, resetResumeStore]);
 
   const loading = isUserLoading || isProfileLoading;
 
