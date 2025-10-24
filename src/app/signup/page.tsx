@@ -24,7 +24,7 @@ import { Input } from '@/components/ui/input';
 import { Logo } from '@/components/logo';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { useAuth, useUser } from '@/firebase';
 import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
@@ -52,7 +52,7 @@ export default function SignupPage() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const auth = useAuth();
-  const { user, isUserLoading } = useUser();
+  const { isUserLoading } = useUser();
 
   const form = useForm<SignupFormValues>({
     resolver: zodResolver(signupSchema),
@@ -64,41 +64,39 @@ export default function SignupPage() {
     },
   });
 
-  useEffect(() => {
-    if (!isUserLoading && user) {
-      router.push('/dashboard');
-    }
-  }, [user, isUserLoading, router]);
-
   async function onSubmit(data: SignupFormValues) {
     setIsLoading(true);
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
       const firebaseUser = userCredential.user;
 
-      if (firebaseUser) {
-        await updateProfile(firebaseUser, { displayName: data.name });
+      
+      await updateProfile(firebaseUser, { displayName: data.name });
 
-        const userProfile: Omit<UserProfile, 'uid'> = {
-          email: firebaseUser.email,
-          name: data.name,
-          role: 'candidate',
-          isDisabled: false,
-        };
+      const userProfile: Omit<UserProfile, 'uid'> = {
+        email: firebaseUser.email,
+        name: data.name,
+        role: 'candidate',
+        isDisabled: false,
+      };
 
-        await setDoc(doc(db, 'users', firebaseUser.uid), userProfile);
-        
-        toast({
-          title: 'Account Created',
-          description: "Welcome! We're redirecting you to your new dashboard.",
-        });
-        // The useEffect will handle redirection
-      }
+      await setDoc(doc(db, 'users', firebaseUser.uid), userProfile);
+      
+      toast({
+        title: 'Account Created',
+        description: "Welcome! We're redirecting you to your new dashboard.",
+      });
+      router.push('/dashboard');
+      
     } catch (error: any) {
+      let errorMessage = 'An unknown error occurred.';
+      if (error.code === 'auth/email-already-in-use') {
+        errorMessage = 'This email address is already registered.';
+      }
       toast({
         variant: 'destructive',
         title: 'Sign Up Failed',
-        description: error.message,
+        description: errorMessage,
       });
     } finally {
       setIsLoading(false);
